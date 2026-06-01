@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run v3 scaled GPN reproduction with less-overlapping scanpaths, 1536 train images, hidden size 512, 24 epochs, and evaluate whether GPN-RS clears the behavioral core claim."
+milestone: core_claim
+notes: "Run v4 on the successful v3 dataset for 36 epochs to strengthen co-occurrence, spatial specificity, and integration metrics beyond the core-claim reproduction."

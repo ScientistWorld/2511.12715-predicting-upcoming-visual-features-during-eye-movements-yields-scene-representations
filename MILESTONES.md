@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -33,6 +33,11 @@
 - GPU job `14517db6-552` completed a 12-epoch v2 run with hidden size 512.
 - GPN-RS validation loss and next-glimpse cosine improved steadily and exceeded GPN-B on next-glimpse cosine.
 - Core claim is still not met: co-occurrence remains below the identity-input diagnostic and spatial specificity is weak, so the next run regenerates less-overlapping scanpaths and trains longer.
+
+### [2026-06-01 22:51] - core_claim
+- GPU job `29899ab6-182` completed a 24-epoch v3 run on less-overlapping scanpaths and a larger scaled COCO split.
+- GPN-RS reproduced the scaled behavioral core: higher next-glimpse prediction than GPN-B, positive spatial specificity where GPN-B remains negative, positive spatial gain over input, and positive integration slope.
+- Limitation: raw co-occurrence is positive and near the paper scale, but remains below the identity-input diagnostic on this scaled crop-embedding setup.
 
 ## Stop Justification
 - Not stopped.

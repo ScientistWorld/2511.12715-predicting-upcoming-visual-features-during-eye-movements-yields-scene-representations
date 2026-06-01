@@ -14,8 +14,8 @@ set -e
 cd /home/user
 
 export GPN_DATA_DIR="${GPN_DATA_DIR:-/home/user/data/downloads/gpn_small_v3}"
-export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v3}"
-export GPN_EPOCHS="${GPN_EPOCHS:-24}"
+export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v4}"
+export GPN_EPOCHS="${GPN_EPOCHS:-36}"
 export GPN_BATCH_SIZE="${GPN_BATCH_SIZE:-96}"
 export GPN_HIDDEN_SIZE="${GPN_HIDDEN_SIZE:-512}"
 export GPN_TRAIN_IMAGES="${GPN_TRAIN_IMAGES:-1536}"
