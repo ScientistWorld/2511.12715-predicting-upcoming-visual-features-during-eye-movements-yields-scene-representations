@@ -20,6 +20,7 @@
 ## Issues
 
 - The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; the README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
+- Job `e98cc861-003` failed before running the method because the CUDA Ubuntu container exposes `python3` but not `python`. Patched scripts and container definition to use/provide `python3`.
 
 ## Deviations from Paper
 

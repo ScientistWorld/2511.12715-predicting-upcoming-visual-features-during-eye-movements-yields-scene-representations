@@ -20,5 +20,9 @@
 - Implemented a scaled GPN reproduction pipeline preserving the paper's GPN architecture, contrastive next-glimpse objective, COCO glimpse-sequence setup, and recurrent/saccade ablation.
 - Prepared scripts and scoring for a first submitted GPU smoke job; no method run has completed yet.
 
+### [2026-06-01 21:43] - none
+- First GPU smoke job failed before method execution because `python` was not available in the CUDA container.
+- Patched scripts to call `python3` and added a `python` symlink in the container definition.
+
 ## Stop Justification
 - Not stopped.

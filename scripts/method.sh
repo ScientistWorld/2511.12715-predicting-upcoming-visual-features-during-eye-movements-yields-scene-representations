@@ -10,7 +10,7 @@ set -e
 
 cd /home/user
 
-python -m method.train_gpn \
+python3 -m method.train_gpn \
   --prepare-data \
   --data-dir /home/user/data/downloads/gpn_small \
   --output-dir /home/user/checkpoints/gpn_repro \
