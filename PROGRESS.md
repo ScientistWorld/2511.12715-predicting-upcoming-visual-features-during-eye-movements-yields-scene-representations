@@ -31,11 +31,17 @@
   - `gpn_rs`: next-glimpse cosine 0.4031, co-occurrence delta 0.3543, spatial delta 0.00795, spatial gain over input 0.0930, integration slope 0.00554, 7.27M parameters.
   - `gpn_b`: next-glimpse cosine 0.3282, co-occurrence delta 0.3515, spatial delta -0.0206, spatial gain over input 0.0645, integration slope -0.00404, 1.76M parameters.
   - `input_identity`: next-glimpse cosine 0.5822, co-occurrence delta 0.4701, spatial delta -0.0851.
-- V4 strengthens the core claim and is the final reported reproduction. GPN-RS improves over GPN-B on all central learned-prediction diagnostics in the scaled benchmark: next-glimpse prediction, spatial specificity, spatial gain over input, and integration over time.
+- V4 strengthened the core claim before the continuation audit. GPN-RS improved over GPN-B on all central learned-prediction diagnostics in the scaled benchmark: next-glimpse prediction, spatial specificity, spatial gain over input, and integration over time.
 - V5 ablation completion on the same data adds the missing paper variants:
   - `gpn_s`: next-glimpse cosine 0.3434, co-occurrence delta 0.3468, spatial delta 0.00447, spatial gain over input 0.0895, integration slope -0.00298, 1.76M parameters.
   - `gpn_r`: next-glimpse cosine 0.3952, co-occurrence delta 0.3660, spatial delta -0.0116, spatial gain over input 0.0735, integration slope 0.00501, 7.27M parameters.
   - Combined with V4 `gpn_b` and `gpn_rs`, this supports `core_claim_plus`: recurrence improves next-glimpse prediction and temporal integration (`gpn_r`/`gpn_rs` over `gpn_b`/`gpn_s`), while saccade access improves spatial specificity (`gpn_s`/`gpn_rs` over `gpn_b`/`gpn_r`). `gpn_rs` is the best combined variant on next-glimpse cosine, spatial specificity, spatial gain over input, and integration slope.
+- V6 fixed-control ablation reran all variants after replacing the non-recurrent feed-forward shortcut with an LSTM-equivalent no-temporal-state control:
+  - `gpn_b`: next-glimpse cosine 0.3203, co-occurrence delta 0.3515, spatial delta -0.0210, spatial gain over input 0.0640, integration slope -0.00415, 7.27M parameters.
+  - `gpn_s`: next-glimpse cosine 0.3347, co-occurrence delta 0.3476, spatial delta -0.00059, spatial gain over input 0.0845, integration slope -0.00358, 7.27M parameters.
+  - `gpn_r`: next-glimpse cosine 0.3952, co-occurrence delta 0.3660, spatial delta -0.0116, spatial gain over input 0.0735, integration slope 0.00501, 7.27M parameters.
+  - `gpn_rs`: next-glimpse cosine 0.4031, co-occurrence delta 0.3543, spatial delta 0.00795, spatial gain over input 0.0930, integration slope 0.00554, 7.27M parameters.
+- V6 is the final reported reproduction and restores `core_claim_plus` under a fair all-LSTM ablation grid. Recurrence improves next-glimpse prediction and temporal integration (`gpn_r`/`gpn_rs` over `gpn_b`/`gpn_s`), saccade access improves spatial specificity (`gpn_s`/`gpn_rs` over `gpn_b`/`gpn_r`), and GPN-RS remains the best combined variant on next-glimpse cosine, spatial specificity, spatial gain over input, and integration slope.
 
 ## Remaining
 
@@ -43,7 +49,7 @@
 
 ## Issues
 
-- Continuation audit on 2026-06-01 found one implementation issue: the non-recurrent GPN controls used a generic feed-forward stack rather than the paper's LSTM-equivalent control with temporal state removed. Patched `method/gpn_model.py` so non-recurrent variants run a PyTorch LSTM independently at each time step with hidden/cell state reset, preserving LSTM gate computation without temporal transfer. A fresh ablation run is being submitted to `checkpoints/gpn_repro_v6_lstmcontrol`; the current `scores.json` remains from the previous V5 run until that job completes.
+- Continuation audit on 2026-06-01 found one implementation issue: the non-recurrent GPN controls used a generic feed-forward stack rather than the paper's LSTM-equivalent control with temporal state removed. Patched `method/gpn_model.py` so non-recurrent variants run a PyTorch LSTM independently at each time step with hidden/cell state reset, preserving LSTM gate computation without temporal transfer. Job `fe1cc000-02a` reran the full ablation in `checkpoints/gpn_repro_v6_lstmcontrol`; `scoring/scores.json` now reports those corrected results.
 - The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; the README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
 - Job `e98cc861-003` failed before running the method because the CUDA Ubuntu container exposes `python3` but not `python`. Patched scripts and container definition to use/provide `python3`.
 - Job `3da8325b-669` completed. The method ran, but the initial independent saliency jumps made the saccade-conditioned spatial signal too weak, and raw same-image feature similarity strongly favored identity copying. Patched the scanpath generator to use locally coherent saliency walks and added gain-over-input evaluation diagnostics.
