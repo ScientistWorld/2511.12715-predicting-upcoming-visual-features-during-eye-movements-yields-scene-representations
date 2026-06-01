@@ -51,6 +51,7 @@
 - Job `eeb66b22-bc5` completed. The 36-epoch run improved GPN-RS again and is the final packaged result.
 - Local login-node Python does not currently have runtime packages such as NumPy installed, so lightweight module execution fails outside the container. This is not a reproduction blocker because the previous GPU jobs ran inside the packaged container, `environment/setup.sh` installs the required packages, and `validate.py --compare` still passes structurally.
 - Job `62baae2a-342` completed. It trained `gpn_r` and `gpn_s`, evaluated all four variants, and passed `python3 validate.py --compare`. Patched `method.train_gpn` afterward so repeated single-variant runs merge `training_summary.json` instead of overwriting it, and patched `scripts/run.sh` so fresh runs train any missing variants rather than assuming V4 artifacts are present.
+- Final packaging pass aligned `method.sh`, `evaluate.sh`, and `method.train_gpn` defaults with the final scaled benchmark; removed stale checkpoint copying from `scripts/run.sh`; removed placeholder paper metrics from `scoring/reference.json`; and updated `MILESTONES.md` to the achieved `core_claim_plus` milestone. `bash -n` and `python3 validate.py --compare` passed after these edits.
 
 ## Deviations from Paper
 

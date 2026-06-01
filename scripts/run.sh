@@ -24,12 +24,6 @@ export GPN_TEST_IMAGES="${GPN_TEST_IMAGES:-192}"
 export GPN_SEQUENCES_PER_IMAGE="${GPN_SEQUENCES_PER_IMAGE:-2}"
 
 mkdir -p "$GPN_OUTPUT_DIR"
-if [ -d /home/user/checkpoints/gpn_repro_v4 ]; then
-  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_rs.pt "$GPN_OUTPUT_DIR/" 2>/dev/null || true
-  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_rs_predictions.npz "$GPN_OUTPUT_DIR/" 2>/dev/null || true
-  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_b.pt "$GPN_OUTPUT_DIR/" 2>/dev/null || true
-  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_b_predictions.npz "$GPN_OUTPUT_DIR/" 2>/dev/null || true
-fi
 
 for variant in gpn_b gpn_s gpn_r gpn_rs; do
   if [ ! -e "$GPN_OUTPUT_DIR/${variant}_predictions.npz" ]; then

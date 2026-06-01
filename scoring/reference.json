@@ -1,7 +1,7 @@
 {
   "experiments": {
     "scaled_coco_behavior": {
-      "description": "GPN behavioral reproduction: next-glimpse prediction should learn co-occurrence, spatial specificity when saccades are provided, and improved prediction over time with recurrence. Reference values are the paper's reported behavioral effects where numeric values are available; VVC alignment values from Table S5 are included as context but not used as this scaled benchmark's primary metric.",
+      "description": "GPN behavioral reproduction: next-glimpse prediction should learn co-occurrence, spatial specificity when saccades are provided, and improved prediction over time with recurrence. Reference values are the paper's reported behavioral effects where numeric values are available.",
       "weight": 1.0,
       "primary_metric": "cooccurrence_delta",
       "metrics": {
@@ -19,32 +19,24 @@
           "type": "baseline",
           "cooccurrence_delta": 0.41,
           "spatial_delta": 0.00046,
-          "next_glimpse_cosine": 0.0,
-          "integration_slope": 0.0,
           "param_count_M": 10.3
         },
         "gpn_s": {
           "type": "proposed",
           "cooccurrence_delta": 0.41,
           "spatial_delta": 0.11,
-          "next_glimpse_cosine": 0.0,
-          "integration_slope": 0.0,
           "param_count_M": 10.3
         },
         "gpn_r": {
           "type": "proposed",
           "cooccurrence_delta": 0.41,
           "spatial_delta": 0.00046,
-          "next_glimpse_cosine": 0.0,
-          "integration_slope": 0.0,
           "param_count_M": 20.9
         },
         "gpn_rs": {
           "type": "proposed",
           "cooccurrence_delta": 0.41,
           "spatial_delta": 0.11,
-          "next_glimpse_cosine": 0.0,
-          "integration_slope": 0.0,
           "param_count_M": 20.9
         }
       }
