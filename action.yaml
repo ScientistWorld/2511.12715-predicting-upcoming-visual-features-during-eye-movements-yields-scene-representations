@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke job: extract scaled COCO glimpse features, train GPN-RS and GPN-B for 2 epochs, and write scoring/scores.json."
+notes: "Retry GPU smoke job after fixing CUDA container Python invocation; expected to extract features, train GPN-RS/GPN-B for 2 epochs, and evaluate."

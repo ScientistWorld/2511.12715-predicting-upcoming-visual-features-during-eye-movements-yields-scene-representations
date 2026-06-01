@@ -1,0 +1,29 @@
+{
+  "experiments": {
+    "scaled_coco_behavior": {
+      "results": {
+        "gpn_b": {
+          "next_glimpse_cosine": 0.05534278228878975,
+          "cooccurrence_delta": 0.05238034763169708,
+          "spatial_delta": -0.0016150753945112228,
+          "integration_slope": -0.0007554063839571844,
+          "param_count_M": 0.664831
+        },
+        "input_identity": {
+          "next_glimpse_cosine": 0.6786003708839417,
+          "cooccurrence_delta": 0.48471180722117424,
+          "spatial_delta": -3.1044086745701804e-10,
+          "integration_slope": -0.0035149982997349626,
+          "param_count_M": 0.0
+        },
+        "gpn_rs": {
+          "next_glimpse_cosine": 0.06523551791906357,
+          "cooccurrence_delta": 0.054621603008854436,
+          "spatial_delta": -0.001532732043415308,
+          "integration_slope": 0.0017413575734410958,
+          "param_count_M": 2.044927
+        }
+      }
+    }
+  }
+}
