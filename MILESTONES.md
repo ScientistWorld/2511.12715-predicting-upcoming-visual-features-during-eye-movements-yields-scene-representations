@@ -45,4 +45,4 @@
 - Stopping at `core_claim`: the scaled behavioral claim is reproduced, while NSD brain RSA and additional paper ablations are not included.
 
 ## Stop Justification
-- Final packaged result reaches `core_claim`; higher milestones would require additional data modalities and paper experiments beyond the completed scaled behavioral reproduction.
+- Completed at milestone `core_claim`.
