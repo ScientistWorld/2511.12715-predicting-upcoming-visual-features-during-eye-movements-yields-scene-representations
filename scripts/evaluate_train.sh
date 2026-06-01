@@ -11,4 +11,5 @@ cd /home/user
 mkdir -p scoring
 
 INPUT_DIR="${1:-/home/user/checkpoints}"
-python3 -m eval.train.evaluate --input-dir "$INPUT_DIR" --output /home/user/scoring/scores_train.json
+TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
+python3 -m eval.train.evaluate --input-dir "$INPUT_DIR" --targets "$TARGETS" --output /home/user/scoring/scores_train.json

@@ -10,8 +10,10 @@ cd /home/user
 
 mkdir -p scoring
 
+TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
+
 if [ "$#" -ge 1 ]; then
-  python3 -m eval.test.evaluate --input-dir "$1" --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
+  python3 -m eval.test.evaluate --input-dir "$1" --targets "$TARGETS" --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
 else
-  python3 -m eval.test.evaluate --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
+  python3 -m eval.test.evaluate --targets "$TARGETS" --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
 fi

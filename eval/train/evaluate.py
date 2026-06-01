@@ -10,6 +10,7 @@ import numpy as np
 EXPERIMENT_NAME = "scaled_coco_behavior"
 SPLIT_SEED = 251112715
 SLICE = "train"
+DEFAULT_TARGETS = "/home/user/data/downloads/gpn_small_v3/test_features.npz"
 
 
 def _norm(x: np.ndarray) -> np.ndarray:
@@ -125,16 +126,35 @@ def _prediction_files(input_dir: Path) -> dict[str, Path]:
     return files
 
 
-def evaluate_prediction_file(path: Path) -> dict[str, float]:
+def _load_targets(path: Path) -> tuple[np.ndarray, np.ndarray]:
     data = np.load(path)
-    idx = _slice_indices(data["image_index"])
+    return np.asarray(data["features"]), np.asarray(data["image_index"])
+
+
+def _load_predictions(path: Path, expected_shape: tuple[int, ...]) -> tuple[np.ndarray, int]:
+    data = np.load(path)
+    if "predictions" not in data:
+        raise KeyError(f"{path} is missing required 'predictions' array")
+    pred = np.asarray(data["predictions"])
+    if pred.shape != expected_shape:
+        raise ValueError(f"{path} predictions shape {pred.shape} does not match expected {expected_shape}")
+    if not np.isfinite(pred).all():
+        raise ValueError(f"{path} contains non-finite predictions")
+    if "param_count" not in data:
+        raise KeyError(f"{path} is missing required 'param_count' scalar")
+    return pred, int(np.asarray(data["param_count"]).item())
+
+
+def evaluate_prediction_file(path: Path, target_features: np.ndarray, image_index: np.ndarray) -> dict[str, float]:
+    pred, param_count = _load_predictions(path, target_features[:, 1:, :].shape)
+    idx = _slice_indices(image_index)
     if len(idx) < 2:
         raise ValueError(f"{path} has too few {SLICE} examples after splitting")
     return _metrics_from_arrays(
-        data["predictions"][idx],
-        data["features"][idx],
-        data["image_index"][idx],
-        int(np.asarray(data["param_count"]).item()),
+        pred[idx],
+        target_features[idx],
+        image_index[idx],
+        param_count,
     )
 
 
@@ -142,18 +162,24 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-dir", default="/home/user/checkpoints")
     parser.add_argument("--output", default="/home/user/scoring/scores_train.json")
+    parser.add_argument("--targets", default=DEFAULT_TARGETS)
     args = parser.parse_args()
 
     input_dir = Path(args.input_dir)
+    target_features, image_index = _load_targets(Path(args.targets))
     pred_files = _prediction_files(input_dir)
     if not pred_files:
         raise FileNotFoundError(f"No *_predictions.npz files found in {input_dir}")
 
-    results = {name: evaluate_prediction_file(path) for name, path in sorted(pred_files.items())}
+    results = {
+        name: evaluate_prediction_file(path, target_features, image_index)
+        for name, path in sorted(pred_files.items())
+    }
     scores = {
         "_metadata": {
             "slice": SLICE,
             "input_dir": str(input_dir),
+            "targets": str(Path(args.targets)),
             "split_seed": SPLIT_SEED,
             "split_style": "image-index grouped deterministic half split",
         },
