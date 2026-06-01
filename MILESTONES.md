@@ -20,4 +20,3 @@
 
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
-- Higher milestones require NSD fMRI RSA assets and/or additional backbone families beyond this scaled behavioral reproduction.
