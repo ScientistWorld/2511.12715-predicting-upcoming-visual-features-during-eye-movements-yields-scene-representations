@@ -12,16 +12,6 @@
           "integration_slope": -0.004039887871061062,
           "param_count_M": 1.760254
         },
-        "input_identity": {
-          "next_glimpse_cosine": 0.582240641117096,
-          "cooccurrence_delta": 0.47014256023491424,
-          "spatial_delta": -0.08507560193538666,
-          "next_glimpse_gain_over_input": 0.0,
-          "cooccurrence_gain_over_input": 0.0,
-          "spatial_gain_over_input": 0.0,
-          "integration_slope": -0.0072713698659624395,
-          "param_count_M": 0.0
-        },
         "gpn_rs": {
           "next_glimpse_cosine": 0.4031350016593933,
           "cooccurrence_delta": 0.3542513583476345,

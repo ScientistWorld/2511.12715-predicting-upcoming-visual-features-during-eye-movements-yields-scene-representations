@@ -53,11 +53,6 @@ def _spatial_delta(pred: np.ndarray, feats: np.ndarray) -> float:
     return _spatial_delta_for_repr(pred, feats)
 
 
-def _identity_metrics(feats: np.ndarray, image_index: np.ndarray) -> dict[str, float]:
-    pred = feats[:, :-1, :]
-    return _metrics_from_arrays(pred, feats, image_index, param_count=0)
-
-
 def _metrics_from_arrays(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray, param_count: int) -> dict[str, float]:
     next_cos_by_t = (_norm(pred) * _norm(feats[:, 1:, :])).sum(axis=-1).mean(axis=0)
     slope = float(np.polyfit(np.arange(len(next_cos_by_t)), next_cos_by_t, 1)[0]) if len(next_cos_by_t) > 1 else 0.0
@@ -99,14 +94,9 @@ def main() -> None:
     args = parser.parse_args()
     input_dir = Path(args.input_dir)
     results = {}
-    identity_written = False
     for pred_path in sorted(input_dir.glob("*_predictions.npz")):
         name, metrics = evaluate_prediction_file(pred_path)
         results[name] = metrics
-        if not identity_written:
-            data = np.load(pred_path)
-            results["input_identity"] = _identity_metrics(data["features"], data["image_index"])
-            identity_written = True
     if not results:
         raise FileNotFoundError(f"No *_predictions.npz files found in {input_dir}")
     scores = {

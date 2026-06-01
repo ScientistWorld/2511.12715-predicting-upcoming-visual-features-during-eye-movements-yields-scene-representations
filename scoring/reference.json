@@ -15,14 +15,6 @@
         "param_count_M": {"higher_is_better": false, "coefficient": -0.1}
       },
       "results": {
-        "input_identity": {
-          "type": "baseline",
-          "cooccurrence_delta": 0.0,
-          "spatial_delta": 0.0,
-          "next_glimpse_cosine": 0.0,
-          "integration_slope": 0.0,
-          "param_count_M": 0.0
-        },
         "gpn_b": {
           "type": "baseline",
           "cooccurrence_delta": 0.41,
