@@ -25,4 +25,4 @@
 - The corrected all-LSTM ablation restores `core_claim_plus`: recurrent variants improve next-glimpse prediction and integration, saccade-conditioned variants improve spatial specificity, and GPN-RS remains the best combined variant on prediction, spatial specificity, and temporal integration diagnostics.
 
 ## Stop Justification
-- Reached `core_claim_plus` after rerunning the full scaled behavioral ablation with the corrected non-recurrent LSTM control. Higher milestones would require adding NSD brain RSA or additional paper backbones beyond the current budgeted public-data reproduction.
+- Completed at milestone `core_claim_plus`.

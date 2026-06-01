@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Fresh full ablation run after fixing the non-recurrent GPN control to use LSTM-equivalent no-temporal-state computation. Expected to regenerate scores for gpn_b, gpn_s, gpn_r, and gpn_rs in checkpoints/gpn_repro_v6_lstmcontrol."
+action: done
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: "Job fe1cc000-02a completed the corrected all-LSTM full ablation. Validation passes, scores.json reports GPN-B/S/R/RS, and the scaled benchmark supports the core claim plus recurrence-by-saccade ablation."
