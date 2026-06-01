@@ -3,25 +3,34 @@
     "scaled_coco_behavior": {
       "results": {
         "gpn_b": {
-          "next_glimpse_cosine": 0.05534278228878975,
-          "cooccurrence_delta": 0.05238034763169708,
-          "spatial_delta": -0.0016150753945112228,
-          "integration_slope": -0.0007554063839571844,
-          "param_count_M": 0.664831
+          "next_glimpse_cosine": 0.24820852279663086,
+          "cooccurrence_delta": 0.2553726773476228,
+          "spatial_delta": -0.0025421734899282455,
+          "next_glimpse_gain_over_input": -0.40172040462493896,
+          "cooccurrence_gain_over_input": -0.21885013987775892,
+          "spatial_gain_over_input": 0.02433611825108528,
+          "integration_slope": -0.0009799838066100947,
+          "param_count_M": 1.760254
         },
         "input_identity": {
-          "next_glimpse_cosine": 0.6786003708839417,
-          "cooccurrence_delta": 0.48471180722117424,
-          "spatial_delta": -3.1044086745701804e-10,
-          "integration_slope": -0.0035149982997349626,
+          "next_glimpse_cosine": 0.6499289274215698,
+          "cooccurrence_delta": 0.47422281722538173,
+          "spatial_delta": -0.026878291741013527,
+          "next_glimpse_gain_over_input": 0.0,
+          "cooccurrence_gain_over_input": 0.0,
+          "spatial_gain_over_input": 0.0,
+          "integration_slope": -0.007351653916495238,
           "param_count_M": 0.0
         },
         "gpn_rs": {
-          "next_glimpse_cosine": 0.06523551791906357,
-          "cooccurrence_delta": 0.054621603008854436,
-          "spatial_delta": -0.001532732043415308,
-          "integration_slope": 0.0017413575734410958,
-          "param_count_M": 2.044927
+          "next_glimpse_cosine": 0.27035197615623474,
+          "cooccurrence_delta": 0.2536086315230932,
+          "spatial_delta": -0.0059187826700508595,
+          "next_glimpse_gain_over_input": -0.3795769512653351,
+          "cooccurrence_gain_over_input": -0.22061418570228852,
+          "spatial_gain_over_input": 0.020959509070962667,
+          "integration_slope": 0.00033272334507532654,
+          "param_count_M": 7.272958
         }
       }
     }
