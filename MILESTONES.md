@@ -39,5 +39,10 @@
 - GPN-RS reproduced the scaled behavioral core: higher next-glimpse prediction than GPN-B, positive spatial specificity where GPN-B remains negative, positive spatial gain over input, and positive integration slope.
 - Limitation: raw co-occurrence is positive and near the paper scale, but remains below the identity-input diagnostic on this scaled crop-embedding setup.
 
+### [2026-06-01 23:05] - core_claim
+- GPU job `eeb66b22-bc5` completed a 36-epoch same-data v4 run.
+- Final GPN-RS scores strengthened over v3: next-glimpse cosine 0.4031, co-occurrence delta 0.3543, spatial delta 0.00795, spatial gain over input 0.0930, and integration slope 0.00554.
+- Stopping at `core_claim`: the scaled behavioral claim is reproduced, while NSD brain RSA and additional paper ablations are not included.
+
 ## Stop Justification
-- Not stopped.
+- Final packaged result reaches `core_claim`; higher milestones would require additional data modalities and paper experiments beyond the completed scaled behavioral reproduction.

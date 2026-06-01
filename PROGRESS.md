@@ -25,11 +25,15 @@
   - `gpn_b`: next-glimpse cosine 0.3140, co-occurrence delta 0.3437, spatial delta -0.0178, spatial gain over input 0.0673, integration slope -0.00283, 1.76M parameters.
   - `input_identity`: next-glimpse cosine 0.5822, co-occurrence delta 0.4701, spatial delta -0.0851.
 - V3 reaches `core_claim` for the scaled behavioral reproduction: the proposed recurrent+saccade model learns future-scene structure, exceeds the no-recurrence/no-saccade control on next-glimpse prediction, shows the expected positive spatial specificity, and improves over time. The remaining limitation is that identity copying still has higher raw co-occurrence in this crop-feature benchmark.
+- V4 same-data longer run, 36 epochs:
+  - `gpn_rs`: next-glimpse cosine 0.4031, co-occurrence delta 0.3543, spatial delta 0.00795, spatial gain over input 0.0930, integration slope 0.00554, 7.27M parameters.
+  - `gpn_b`: next-glimpse cosine 0.3282, co-occurrence delta 0.3515, spatial delta -0.0206, spatial gain over input 0.0645, integration slope -0.00404, 1.76M parameters.
+  - `input_identity`: next-glimpse cosine 0.5822, co-occurrence delta 0.4701, spatial delta -0.0851.
+- V4 strengthens the core claim and is the final reported reproduction. GPN-RS improves over GPN-B on all central learned-prediction diagnostics in the scaled benchmark: next-glimpse prediction, spatial specificity, spatial gain over input, and integration over time.
 
 ## Remaining
 
-- Run a same-data v4 job for 36 epochs to test whether the still-improving training curves further strengthen co-occurrence and spatial specificity.
-- Higher milestones would require adding NSD brain RSA data or more paper ablations.
+- Higher milestones would require adding NSD brain RSA data, reproducing brain alignment tables, or running broader ablations/backbones from the paper. These remain outside the completed scaled behavioral gym.
 
 ## Issues
 
@@ -38,6 +42,7 @@
 - Job `3da8325b-669` completed. The method ran, but the initial independent saliency jumps made the saccade-conditioned spatial signal too weak, and raw same-image feature similarity strongly favored identity copying. Patched the scanpath generator to use locally coherent saliency walks and added gain-over-input evaluation diagnostics.
 - Job `14517db6-552` completed. The model continued improving through epoch 12, suggesting undertraining was still a factor, but adjacent crops remained too similar for the identity diagnostic. Patched the scanpath generator to suppress immediate overlap and exposed dataset-size controls for the next run.
 - Job `29899ab6-182` completed. GPN-RS now shows the expected scaled spatial and temporal effects over GPN-B. Training was still improving at epoch 24, so a 36-epoch same-data run is worthwhile before stopping.
+- Job `eeb66b22-bc5` completed. The 36-epoch run improved GPN-RS again and is the final packaged result.
 
 ## Deviations from Paper
 

@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Run v4 on the successful v3 dataset for 36 epochs to strengthen co-occurrence, spatial specificity, and integration metrics beyond the core-claim reproduction."
+notes: "Final packaged scaled behavioral reproduction. GPN-RS reproduces the core claim on the scaled COCO active-vision benchmark; NSD RSA and broader ablations remain out of scope."
