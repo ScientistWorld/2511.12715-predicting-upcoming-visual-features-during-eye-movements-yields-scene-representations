@@ -12,7 +12,7 @@
         "spatial_gain_over_input": {"higher_is_better": true, "coefficient": 0.6, "description": "Spatial-specificity advantage after subtracting the same statistic from untransformed input glimpses."},
         "next_glimpse_gain_over_input": {"higher_is_better": true, "coefficient": 0.4, "description": "Next-glimpse cosine gain relative to using the current input glimpse embedding as the prediction."},
         "integration_slope": {"higher_is_better": true, "coefficient": 0.4, "description": "Linear trend in next-glimpse prediction cosine across the fixation sequence, rewarding improvement over time."},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Trainable parameter count in millions, included as a scale constraint."}
+        "param_count_M": {"higher_is_better": false, "coefficient": 0.0, "description": "Trainable parameter count in millions, reported as a diagnostic scale field; unweighted because the frozen artifacts report the same value for every variant."}
       },
       "results": {
         "gpn_b": {

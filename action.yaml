@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against checkpoints/gpn_repro_v6_lstmcontrol; populate split score files."
+notes: "Image-index grouped deterministic half/complement split; 32 train metric values and 32 test metric values over 4 methods; train/test gaps are small and non-identical (next-cos ~0.003-0.007, cooccurrence ~0.008-0.021); param_count_M retained as an unweighted diagnostic because frozen artifacts report it identically for all variants."
