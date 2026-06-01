@@ -14,4 +14,4 @@ The core benchmark uses a scaled COCO setting with the same sequence structure a
 
 ## Baselines and Targets
 
-The reference file records the paper's reported behavioral effect sizes where available, plus the reproduced scaled benchmark target structure. Future methods should run `scripts/evaluate.sh <artifact_dir>` and compare against the current `gpn_b`, `gpn_s`, `gpn_r`, and `gpn_rs` scores in `scoring/scores.json`.
+The reference file records reported behavioral effect sizes where available, plus the reproduced scaled benchmark target structure. Future methods should run `scripts/evaluate.sh <artifact_dir>` and compare against the current entries in `scoring/scores.json`.

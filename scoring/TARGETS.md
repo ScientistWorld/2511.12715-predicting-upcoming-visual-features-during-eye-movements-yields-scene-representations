@@ -6,7 +6,7 @@ Maximize `cooccurrence_delta` and `cooccurrence_gain_over_input` on `scaled_coco
 
 ## Secondary Benefits
 
-Improve `spatial_delta`, `spatial_gain_over_input`, `next_glimpse_cosine`, `next_glimpse_gain_over_input`, and `integration_slope`. These measure whether predictions point to the actual next fixation, benefit from spatial/saccade information, and improve over a fixation sequence.
+Improve `spatial_delta`, `spatial_gain_over_input`, `next_glimpse_cosine`, `next_glimpse_gain_over_input`, and `integration_slope`. These measure whether predictions point to the actual next fixation, benefit from spatial transition information, and improve over a fixation sequence.
 
 ## Constraints
 

@@ -6,11 +6,11 @@ This benchmark studies self-supervised scene representation learning from active
 
 ## Core Contribution Scope
 
-Future work should stay within the GPN-style next-glimpse prediction family: sequential glimpse embeddings, optional saccade conditioning, recurrent or memory-based integration, and contrastive or representation-prediction objectives over future glimpses.
+Future work should stay within the active-vision future-glimpse prediction family: sequential glimpse embeddings, optional spatial transition inputs, context integration across the sequence, and objectives that predict future visual representations.
 
 ## In Bounds
 
-Valid improvements include better recurrent/state mechanisms, better use of saccade vectors, improved contrastive objectives, regularization or curriculum changes, and scanpath substitutes that preserve the active-vision problem. Alternative backbones or model sizes may be explored only when documented and evaluated under the same artifact format.
+Valid improvements include better sequence-state mechanisms, better use of spatial transition vectors, improved future-representation objectives, regularization or curriculum changes, and scanpath substitutes that preserve the active-vision problem. Alternative backbones or model sizes may be explored only when documented and evaluated under the same artifact format.
 
 ## Out of Bounds
 
