@@ -1,9 +1,9 @@
 # Evaluation Targets
 # Targets
 
-Primary target: maximize `cooccurrence_delta` on `scaled_coco_behavior`, showing that next-glimpse predictions capture which scene parts co-occur.
+Primary target: maximize `cooccurrence_delta` and `cooccurrence_gain_over_input` on `scaled_coco_behavior`, showing that next-glimpse predictions capture which scene parts co-occur beyond copying the current glimpse.
 
-Secondary benefit targets: improve `spatial_delta`, `next_glimpse_cosine`, and `integration_slope`.
+Secondary benefit targets: improve `spatial_delta`, `spatial_gain_over_input`, `next_glimpse_cosine`, `next_glimpse_gain_over_input`, and `integration_slope`.
 
 Constraint target: keep `param_count_M` reported and bounded; improvements should come from better GPN-style active-vision prediction, not simply from much larger models.
 <!-- Do not edit this unless you decide to stop -->

@@ -56,11 +56,14 @@ def _center_crop_256(path: Path, image_size: int) -> Image.Image:
 
 
 def _saliency_points(img: Image.Image, n: int, rng: random.Random, cfg: SequenceConfig) -> np.ndarray:
-    """Approximate human-like scanpaths with center-biased image-gradient sampling.
+    """Approximate human-like scanpaths with center-biased local saliency sampling.
 
     The paper used DeepGaze3. The public code's raw DeepGaze fixation HDF5 is not
     directly downloadable, so this generator preserves the same scanpath protocol
-    with a deterministic center-biased saliency substitute.
+    with a deterministic center-biased saliency substitute. Subsequent fixations
+    are sampled from local saliency around the current fixation so that the
+    supplied saccade vector carries spatial information, as in the paper's active
+    vision setting.
     """
     arr = np.asarray(img.convert("L"), dtype=np.float32) / 255.0
     gy, gx = np.gradient(arr)
@@ -74,13 +77,23 @@ def _saliency_points(img: Image.Image, n: int, rng: random.Random, cfg: Sequence
     prob[-margin:, :] = 0
     prob[:, :margin] = 0
     prob[:, -margin:] = 0
-    flat = prob.reshape(-1)
-    if flat.sum() <= 0:
-        flat[:] = 1.0
-    flat = flat / flat.sum()
-    choices = rng.choices(range(flat.size), weights=flat.tolist(), k=n - 1)
     pts = [(cfg.image_size // 2, cfg.image_size // 2)]
-    for idx in choices:
+    step_sigma = cfg.image_size * 0.18
+    novelty_sigma = cfg.glimpse_size * 0.55
+    for _ in range(n - 1):
+        prev_x, prev_y = pts[-1]
+        local = np.exp(-((xx - prev_x) ** 2 + (yy - prev_y) ** 2) / (2 * step_sigma**2))
+        visited = np.zeros_like(prob)
+        if pts:
+            for vx, vy in pts:
+                visited += np.exp(-((xx - vx) ** 2 + (yy - vy) ** 2) / (2 * novelty_sigma**2))
+        novelty = 1.0 / (1.0 + visited)
+        step_prob = prob * (0.25 + 0.75 * local) * novelty
+        flat = step_prob.reshape(-1)
+        if flat.sum() <= 0:
+            flat = prob.reshape(-1).copy()
+        flat = flat / flat.sum()
+        idx = rng.choices(range(flat.size), weights=flat.tolist(), k=1)[0]
         y, x = divmod(idx, cfg.image_size)
         pts.append((x, y))
     return np.asarray(pts, dtype=np.float32)
@@ -110,7 +123,7 @@ def _make_resnet(device: torch.device) -> torch.nn.Module:
     weights_path = Path("/home/user/data/downloads/resnet50-11ad3fa6.pth")
     model = resnet50(weights=None)
     if weights_path.exists():
-        state = torch.load(weights_path, map_location="cpu")
+        state = torch.load(weights_path, map_location="cpu", weights_only=True)
         model.load_state_dict(state)
     else:
         raise FileNotFoundError(

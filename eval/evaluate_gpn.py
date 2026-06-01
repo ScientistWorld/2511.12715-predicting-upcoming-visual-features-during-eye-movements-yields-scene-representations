@@ -15,8 +15,8 @@ def _mean_next_cos(pred: np.ndarray, feats: np.ndarray) -> float:
     return float((_norm(pred) * _norm(feats[:, 1:, :])).sum(axis=-1).mean())
 
 
-def _cooccurrence_delta(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray) -> float:
-    p0 = _norm(pred[:, 0, :])
+def _cooccurrence_delta_for_repr(repr0: np.ndarray, feats: np.ndarray, image_index: np.ndarray) -> float:
+    p0 = _norm(repr0)
     f = _norm(feats[:, 1:, :])
     flat_f = f.reshape(-1, f.shape[-1])
     flat_img = np.repeat(image_index, f.shape[1])
@@ -29,8 +29,12 @@ def _cooccurrence_delta(pred: np.ndarray, feats: np.ndarray, image_index: np.nda
     return float(np.mean(vals))
 
 
-def _spatial_delta(pred: np.ndarray, feats: np.ndarray) -> float:
-    p = _norm(pred)
+def _cooccurrence_delta(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray) -> float:
+    return _cooccurrence_delta_for_repr(pred[:, 0, :], feats, image_index)
+
+
+def _spatial_delta_for_repr(repr_seq: np.ndarray, feats: np.ndarray) -> float:
+    p = _norm(repr_seq)
     targets = _norm(feats[:, 1:, :])
     next_sim = (p * targets).sum(axis=-1)
     vals = []
@@ -45,18 +49,32 @@ def _spatial_delta(pred: np.ndarray, feats: np.ndarray) -> float:
     return float(np.concatenate(vals).mean())
 
 
+def _spatial_delta(pred: np.ndarray, feats: np.ndarray) -> float:
+    return _spatial_delta_for_repr(pred, feats)
+
+
 def _identity_metrics(feats: np.ndarray, image_index: np.ndarray) -> dict[str, float]:
-    pred = np.repeat(feats[:, :1, :], feats.shape[1] - 1, axis=1)
+    pred = feats[:, :-1, :]
     return _metrics_from_arrays(pred, feats, image_index, param_count=0)
 
 
 def _metrics_from_arrays(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray, param_count: int) -> dict[str, float]:
     next_cos_by_t = (_norm(pred) * _norm(feats[:, 1:, :])).sum(axis=-1).mean(axis=0)
     slope = float(np.polyfit(np.arange(len(next_cos_by_t)), next_cos_by_t, 1)[0]) if len(next_cos_by_t) > 1 else 0.0
+    current = feats[:, :-1, :]
+    input_next_cos = _mean_next_cos(current, feats)
+    input_cooccurrence = _cooccurrence_delta_for_repr(feats[:, 0, :], feats, image_index)
+    input_spatial = _spatial_delta_for_repr(current, feats)
+    next_cos = _mean_next_cos(pred, feats)
+    cooccurrence = _cooccurrence_delta(pred, feats, image_index)
+    spatial = _spatial_delta(pred, feats)
     return {
-        "next_glimpse_cosine": _mean_next_cos(pred, feats),
-        "cooccurrence_delta": _cooccurrence_delta(pred, feats, image_index),
-        "spatial_delta": _spatial_delta(pred, feats),
+        "next_glimpse_cosine": next_cos,
+        "cooccurrence_delta": cooccurrence,
+        "spatial_delta": spatial,
+        "next_glimpse_gain_over_input": next_cos - input_next_cos,
+        "cooccurrence_gain_over_input": cooccurrence - input_cooccurrence,
+        "spatial_gain_over_input": spatial - input_spatial,
         "integration_slope": slope,
         "param_count_M": float(param_count) / 1_000_000.0,
     }

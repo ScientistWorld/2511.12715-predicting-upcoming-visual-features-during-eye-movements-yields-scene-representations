@@ -8,6 +8,9 @@
         "cooccurrence_delta": {"higher_is_better": true, "coefficient": 1.0},
         "spatial_delta": {"higher_is_better": true, "coefficient": 0.7},
         "next_glimpse_cosine": {"higher_is_better": true, "coefficient": 0.6},
+        "cooccurrence_gain_over_input": {"higher_is_better": true, "coefficient": 0.8},
+        "spatial_gain_over_input": {"higher_is_better": true, "coefficient": 0.6},
+        "next_glimpse_gain_over_input": {"higher_is_better": true, "coefficient": 0.4},
         "integration_slope": {"higher_is_better": true, "coefficient": 0.4},
         "param_count_M": {"higher_is_better": false, "coefficient": -0.1}
       },

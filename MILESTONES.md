@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -23,6 +23,11 @@
 ### [2026-06-01 21:43] - none
 - First GPU smoke job failed before method execution because `python` was not available in the CUDA container.
 - Patched scripts to call `python3` and added a `python` symlink in the container definition.
+
+### [2026-06-01 22:18] - method_runs
+- GPU job `3da8325b-669` completed successfully.
+- Extracted scaled COCO glimpse features, trained GPN-RS and GPN-B for two smoke epochs, wrote prediction artifacts, and generated `scoring/scores.json`.
+- The smoke run showed the full algorithm executes end-to-end, but the behavioral metrics do not yet support the paper's core claim.
 
 ## Stop Justification
 - Not stopped.
