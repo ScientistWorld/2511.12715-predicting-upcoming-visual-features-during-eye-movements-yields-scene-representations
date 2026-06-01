@@ -1,4 +1,5 @@
 action: done
 gpus: 0
 test: false
-notes: "Image-index grouped deterministic half/complement split; 32 train metric values and 32 test metric values over 4 methods; train/test gaps are small and non-identical (next-cos ~0.003-0.007, cooccurrence ~0.008-0.021); param_count_M retained as an unweighted diagnostic because frozen artifacts report it identically for all variants."
+milestone: core_claim_plus
+notes: "Final reproduction already reaches core_claim_plus: corrected all-LSTM GPN ablation grid has real scores for gpn_b/gpn_s/gpn_r/gpn_rs; recurrent variants improve next-glimpse prediction and integration, saccade variants improve spatial specificity, and GPN-RS is strongest on combined prediction/spatial/integration diagnostics. scripts/run.sh now refreshes primary plus train/test scores from the final checkpoint and trains only missing artifacts."
