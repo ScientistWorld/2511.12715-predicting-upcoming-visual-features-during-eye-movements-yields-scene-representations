@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final reproduction already reaches core_claim_plus: corrected all-LSTM GPN ablation grid has real scores for gpn_b/gpn_s/gpn_r/gpn_rs; recurrent variants improve next-glimpse prediction and integration, saccade variants improve spatial specificity, and GPN-RS is strongest on combined prediction/spatial/integration diagnostics. scripts/run.sh now refreshes primary plus train/test scores from the final checkpoint and trains only missing artifacts."
+notes: "Packaging audit passed: download.sh has executable public fetches for COCO 2017 and ResNet-50, paths line up, and post-design validation passes."
