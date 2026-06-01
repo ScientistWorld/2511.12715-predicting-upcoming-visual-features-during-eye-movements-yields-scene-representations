@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Final verification passed at core_claim_plus; method-agnostic docs and scoring constraint were tightened, URLs verified, and validation passes."
+milestone: none
+notes: "Corrective full ablation run with official weighted cosine GPN loss in checkpoints/gpn_repro_v7_paperloss."

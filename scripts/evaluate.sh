@@ -26,5 +26,5 @@ cd /home/user
 
 mkdir -p scoring
 
-INPUT_DIR="${1:-/home/user/checkpoints/gpn_repro_v6_lstmcontrol}"
+INPUT_DIR="${1:-/home/user/checkpoints/gpn_repro_v7_paperloss}"
 python3 -m eval.evaluate_gpn --input-dir "$INPUT_DIR" --output /home/user/scoring/scores.json

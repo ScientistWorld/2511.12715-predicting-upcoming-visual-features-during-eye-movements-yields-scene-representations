@@ -9,7 +9,7 @@ set -e
 cd /home/user
 
 export GPN_DATA_DIR="${GPN_DATA_DIR:-/home/user/data/downloads/gpn_small_v3}"
-export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v6_lstmcontrol}"
+export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v7_paperloss}"
 export GPN_EPOCHS="${GPN_EPOCHS:-36}"
 export GPN_BATCH_SIZE="${GPN_BATCH_SIZE:-96}"
 export GPN_HIDDEN_SIZE="${GPN_HIDDEN_SIZE:-512}"

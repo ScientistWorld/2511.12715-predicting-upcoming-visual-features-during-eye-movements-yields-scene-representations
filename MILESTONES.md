@@ -1,20 +1,20 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: none**
 
 ## Progress Log
 
 ### [2026-06-01 17:45] - method_runs
-- First GPU smoke job ran GPN-RS and GPN-B end to end on scaled COCO glimpse features.
+- First GPU smoke job ran a GPN-style recurrent/saccade model and GPN-B control end to end on scaled COCO glimpse features.
 - The method produced prediction artifacts and scores through the method-agnostic evaluator.
 
 ### [2026-06-01 18:16] - core_claim
 - Longer scaled COCO run showed GPN-RS improving over GPN-B on next-glimpse prediction, spatial specificity, and temporal integration diagnostics.
-- The implementation preserves the paper's GPN computation: next-glimpse feature prediction from current glimpse features, optional saccade vectors, recurrent state, and contrastive negatives.
+- This was later reclassified as a behavioral proxy result, not the paper's full core claim, because it did not reproduce NSD fMRI RSA alignment.
 
 ### [2026-06-01 18:25] - core_claim_plus
 - Completed the full 2x2 recurrence-by-saccade ablation grid: GPN-B, GPN-S, GPN-R, and GPN-RS.
-- Results support the paper's behavioral mechanism on an additional ablation axis: recurrence improves prediction/integration, and saccade access improves spatial specificity.
+- This was later reclassified as a proxy ablation because the training loss was closer to softmax InfoNCE than the official weighted cosine GPN loss.
 
 ### [2026-06-01 22:35] - core_claim
 - Continuation audit reset the milestone to `core_claim` and found that non-recurrent controls used a generic feed-forward stack rather than the paper's LSTM-equivalent no-temporal-state control.
@@ -22,7 +22,12 @@
 
 ### [2026-06-01 22:42] - core_claim_plus
 - Job `fe1cc000-02a` completed the fresh fixed-control ablation run for GPN-B, GPN-S, GPN-R, and GPN-RS.
-- The corrected all-LSTM ablation restores `core_claim_plus`: recurrent variants improve next-glimpse prediction and integration, saccade-conditioned variants improve spatial specificity, and GPN-RS remains the best combined variant on prediction, spatial specificity, and temporal integration diagnostics.
+- The run supported the scaled behavioral proxy under a fair all-LSTM ablation grid, but it still did not include the paper's core NSD RSA evaluation.
+
+### [2026-06-01 23:20] - none
+- Second audit compared the local loss against the official released GPN helper code and found the local objective still used a surrogate InfoNCE-style loss.
+- Patched `method/gpn_model.py` to use the official weighted cosine next-glimpse loss with separate same-sequence and other-sequence negative pools.
+- Current code has not yet completed a GPU run, so the milestone is downgraded to `none` pending the corrective `gpn_repro_v7_paperloss` job.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Not stopping. A corrective GPU job is being submitted to establish the current implementation's first valid milestone.

@@ -90,23 +90,37 @@ class GlimpsePredictionNetwork(nn.Module):
 
 
 def cpc_loss(pred: torch.Tensor, features: torch.Tensor) -> torch.Tensor:
-    """Paper-style contrastive next-glimpse prediction loss.
+    """Weighted cosine contrastive loss used for GPN training.
 
-    Positives are the next glimpse in the same sequence. Negatives are all other
-    time/sequence glimpses in the batch; near-identical refixations are ignored.
+    The paper describes a target cosine maximization term and two equally
+    weighted negative terms: other glimpses from the same sequence, and glimpses
+    from other sequences in the batch. Near-identical refixations are excluded
+    from both negative pools.
     """
     target = features[:, 1:, :]
     p = F.normalize(pred, dim=-1)
     y = F.normalize(target, dim=-1)
-    n = p.shape[0] * p.shape[1]
-    sim = p.reshape(n, -1) @ y.reshape(n, -1).T
-    labels = torch.arange(n, device=sim.device)
-    # Avoid using exact or near-exact refixations as negatives.
+    b, t, _ = p.shape
+    n = b * t
+    p_flat = p.reshape(n, -1)
+    y_flat = y.reshape(n, -1)
+    sim = y_flat @ p_flat.T
+    pos_idx = torch.arange(n, device=sim.device)
+    pos = sim[pos_idx, pos_idx]
+
     with torch.no_grad():
-        yy = y.reshape(n, -1) @ y.reshape(n, -1).T
-        mask = (yy > 0.999) & (~torch.eye(n, dtype=torch.bool, device=sim.device))
-    sim = sim.masked_fill(mask, -1e4)
-    return F.cross_entropy(sim / 0.1, labels)
+        seq_ids = torch.arange(b, device=sim.device).repeat_interleave(t)
+        same_anchor = torch.eye(n, dtype=torch.bool, device=sim.device)
+        same_sequence = (seq_ids[:, None] == seq_ids[None, :]) & (~same_anchor)
+        other_sequence = seq_ids[:, None] != seq_ids[None, :]
+        yy = y_flat @ y_flat.T
+        refixation = (yy > 0.999) & (~same_anchor)
+        same_sequence = same_sequence & (~refixation)
+        other_sequence = other_sequence & (~refixation)
+
+    same_neg = sim[same_sequence].mean() if same_sequence.any() else sim.new_tensor(0.0)
+    other_neg = sim[other_sequence].mean() if other_sequence.any() else sim.new_tensor(0.0)
+    return 0.5 * (same_neg + other_neg) - pos.mean()
 
 
 def sequence_cosines(pred: torch.Tensor, features: torch.Tensor) -> torch.Tensor:

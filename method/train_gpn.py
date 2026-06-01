@@ -122,7 +122,7 @@ def write_predictions(model, npz_path: Path, out_path: Path, device: torch.devic
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data-dir", default="/home/user/data/downloads/gpn_small_v3")
-    parser.add_argument("--output-dir", default="/home/user/checkpoints/gpn_repro_v6_lstmcontrol")
+    parser.add_argument("--output-dir", default="/home/user/checkpoints/gpn_repro_v7_paperloss")
     parser.add_argument("--epochs", type=int, default=36)
     parser.add_argument("--batch-size", type=int, default=96)
     parser.add_argument("--hidden-size", type=int, default=512)
