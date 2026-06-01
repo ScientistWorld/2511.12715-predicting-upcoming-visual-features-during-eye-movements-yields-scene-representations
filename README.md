@@ -1,49 +1,44 @@
 # Overview
-# Overview
 
 This paper argues that predicting upcoming visual features during eye movements is a self-supervised route to scene representations aligned with human visual cortex. The implemented reproduction trains Glimpse Prediction Networks on COCO glimpse sequences and evaluates whether next-glimpse predictions learn co-occurrence, saccade-conditioned spatial specificity, and recurrent integration.
 
 The environment includes a scaled, portable COCO benchmark, the GPN method, a nonrecurrent/no-saccade baseline, and method-agnostic scoring scripts.
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
 
-## Short Summary
+## Paper
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
+- **Paper ID:** 2511.12715
+- **Title:** Predicting upcoming visual features during eye movements yields scene representations aligned with human visual cortex
+- **Domain:** Computational neuroscience / self-supervised computer vision
+- **TL;DR:** Active next-glimpse feature prediction can learn scene structure from fixation sequences and produce representations that match behavioral structure-learning claims.
 
 ## Key Results
 
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+- The reproduced GPN-RS variant improves over the no-recurrence/no-saccade control on next-glimpse cosine, spatial specificity, and temporal integration in the scaled COCO benchmark.
+- The full 2 by 2 ablation grid is implemented: `gpn_b`, `gpn_s`, `gpn_r`, and `gpn_rs`.
+- The current milestone is `core_claim_plus`; higher milestones would require adding NSD fMRI RSA or additional backbone comparisons.
 
 ---
 
 # Problem Definition
-# Problem Definition
 
-The task is to learn scene-part structure from active visual experience. Inputs are sequences of local image glimpses sampled from natural scenes, starting at the image center and followed by eye-movement-like fixation locations. Each glimpse is represented by a pretrained vision backbone embedding. A method must predict the embedding of the next glimpse from the current glimpse sequence and, when allowed, the relative saccade vector to the next fixation.
+The task is to learn scene-part structure from active visual experience. Inputs are sequences of local image glimpses sampled from natural scenes, starting at the image center and followed by eye-movement-like fixation locations. Each glimpse is represented by a pretrained vision backbone embedding. A method must predict the embedding of the next glimpse from the current glimpse sequence and, when allowed, the relative displacement vector to the next fixation.
 
-Success is measured by whether predictions capture scene structure rather than merely copying inputs: predicted embeddings should be closer to other glimpses from the same scene than to glimpses from different scenes, closer to the actual next glimpse than to other same-scene glimpses when saccade information is available, and improve over successive glimpses when recurrence integrates context.
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
+Success is measured by whether predictions capture scene structure rather than merely copying inputs: predicted embeddings should be closer to other glimpses from the same scene than to glimpses from different scenes, closer to the actual next glimpse than to other same-scene glimpses when spatial transition information is available, and improve over successive glimpses when a method can use prior context.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a model learn useful scene representations from sequential local views alone, using the temporal and spatial regularities that arise during active visual exploration?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Natural scene understanding depends on relationships among parts, not just isolated object appearance. A reusable benchmark for active-vision prediction tests whether a method captures co-occurrence, spatial arrangement, and temporal integration without relying on labels for the evaluation target.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful method produces next-glimpse embeddings that score well on same-scene co-occurrence, displacement-specific next-location prediction, and improvement over a fixation sequence, while reporting model size so gains can be compared under a resource constraint.
 
 ---
 
-# Paper's Method
 # Method
 
 The paper proposes Glimpse Prediction Networks (GPNs). A GPN receives the current glimpse embedding, an optional two-dimensional relative saccade vector, and an optional recurrent hidden state. The glimpse embedding and saccade vector are projected to equal-width feature spaces, concatenated, and passed through a three-layer LSTM. The LSTM output is normalized and projected to the embedding dimension to predict the next glimpse.
@@ -51,23 +46,9 @@ The paper proposes Glimpse Prediction Networks (GPNs). A GPN receives the curren
 Training uses a contrastive next-glimpse objective. The prediction at each time step is the positive pair for the actual next glimpse embedding. Other glimpse embeddings from the same batch serve as negatives, excluding near-identical refixations. The paper studies a 2 by 2 design: recurrence on/off and saccade input on/off. The main proposed variant is recurrent and saccade-conditioned (`gpn_rs`), while `gpn_b` is the no-recurrence/no-saccade control.
 
 The full paper evaluates both behavioral structure learning and representational alignment to Natural Scenes Dataset fMRI responses. This reproduction focuses first on the behavioral core claim because the public code's raw DeepGaze/NSD-ready HDF5 data is not directly bundled with the paper repository.
-How the paper approaches the problem, i.e. the paper's core contributions.
-
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
 
 ---
 
-# Evaluation
 # Evaluation Protocol
 
 The reusable evaluator reads `*_predictions.npz` files containing predicted next-glimpse embeddings, target sequence embeddings, image indices, and parameter counts. It does not import from `method/`.
@@ -80,20 +61,11 @@ Metrics:
 - `integration_slope`: linear slope of next-glimpse cosine over fixation steps, used as an integration proxy.
 - `param_count_M`: trainable parameter count in millions, a constraint metric so improvements cannot come only from unbounded scale.
 
-The core benchmark uses a scaled COCO setting with the same sequence structure as the paper: 256 px center-cropped scenes, 91 px glimpses, 7 fixations, ResNet-50 avgpool glimpse embeddings, and contrastive next-glimpse prediction.
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
-## Metrics
-
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+The core benchmark uses a scaled COCO setting with the same sequence structure as the paper: 256 px center-cropped scenes, 91 px glimpses, 7 fixations, and ResNet-50 avgpool glimpse embeddings.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+The reference file records reported behavioral effect sizes where available, plus the reproduced scaled benchmark target structure. Future methods should run `scripts/evaluate.sh <artifact_dir>` and compare against the current entries in `scoring/scores.json`.
 
 ---
 
@@ -285,6 +257,36 @@ How success is measured. Describe only the metrics, targets, and evaluation proc
 ### Iteration 7: gpt-5.5 (packager)
 - **Milestone**: `core_claim_plus` | **Status**: done
 - **Working time**: 2m | **GPU**: 0.0h
+- **Jobs**: 8 total (7 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-01 17:45] - method_runs
+- First GPU smoke job ran GPN-RS and GPN-B end to end on scaled COCO glimpse features.
+- The method produced prediction artifacts and scores through the method-agnostic evaluator.
+
+### [2026-06-01 18:16] - core_claim
+- Longer scaled COCO run showed GPN-RS improving over GPN-B on next-glimpse prediction, spatial specificity, and temporal integration diagnostics.
+- The implementation preserves the paper's GPN computation: next-glimpse feature prediction from current glimpse features, optional saccade vectors, recurrent state, and contrastive negatives.
+
+### [2026-06-01 18:25] - core_claim_plus
+- Completed the full 2x2 recurrence-by-saccade ablation grid: GPN-B, GPN-S, GPN-R, and GPN-RS.
+- Results support the paper's behavioral mechanism on an additional ablation axis: recurrence improves prediction/integration, and saccade access improves spatial specificity.
+
+### [2026-06-01 22:35] - core_claim
+- Continuation audit reset the milestone to `core_claim` and found that non-recurrent controls used a generic feed-forward stack rather than the paper's LSTM-equivalent no-temporal-state control.
+- Patched the non-recurrent control to run an LSTM independently at each time step and scheduled a fresh full ablation run in `checkpoints/gpn_repro_v6_lstmcontrol`.
+
+### [2026-06-01 22:42] - core_claim_plus
+- Job `fe1cc000-02a` completed the fresh fixed-control ablation run for GPN-B, GPN-S, GPN-R, and GPN-RS.
+- The corrected all-LSTM ablation restores `core_claim_plus`: recurrent variants improve next-glimpse prediction and integration, saccade-conditioned variants improve spatial specificity, and GPN-RS remains the best combined variant on prediction, spatial specificity, and temporal integration diagnostics.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
 - **Jobs**: 8 total (7 completed, 1 failed)
 
 <details>
