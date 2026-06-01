@@ -70,6 +70,8 @@ trajectory/
 .empty_*/
 outputs/
 logs/
+jobs/
+.nv/
 .venv/
 venv/
 env/
