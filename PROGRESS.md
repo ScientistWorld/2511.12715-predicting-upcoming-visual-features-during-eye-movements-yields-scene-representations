@@ -27,12 +27,11 @@ These results show the scaled proxy can distinguish recurrence and saccade effec
 
 ## What Remains
 
-- Refresh scores once through the hardened primary evaluator that reads trusted target features from `data/downloads/` instead of method-supplied target arrays.
 - Higher milestones require adding NSD brain RSA data or official OSF analysis assets and reproducing the paper's visual-cortex alignment tables.
 
 ## Final Verification
 
-Post-job verification found that the v7 artifacts and score files now match the patched method. A final CPU-only validation job is queued because the primary evaluator was hardened after the GPU run to read fixed target features from `data/downloads/`, matching the train/test evaluators.
+Post-job verification found that the v7 artifacts and score files match the patched method. Job `31cde867-bd4` reran primary and split scoring through the hardened evaluator, which reads fixed target features from `data/downloads/`, matching the train/test evaluator design.
 
 ## Issues Encountered
 

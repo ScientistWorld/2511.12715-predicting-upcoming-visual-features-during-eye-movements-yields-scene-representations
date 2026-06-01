@@ -38,5 +38,9 @@
 - All four variants produced prediction artifacts and refreshed `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
 - The scaled COCO proxy again supports the behavioral mechanism: recurrent variants improve next-glimpse cosine and temporal integration, and saccade-conditioned variants improve spatial specificity.
 
+### [2026-06-01 23:59] - core_claim_plus
+- Job `31cde867-bd4` completed the CPU-only validation pass after evaluator hardening.
+- Primary, train, and test score files were refreshed from the existing v7 artifacts while reading fixed target features from `data/downloads/`.
+
 ## Stop Justification
-- Not stopping yet. A CPU-only validation job is being submitted to refresh scores through the hardened evaluator that reads fixed target features from `data/downloads/`.
+- Stopping at `core_claim_plus`. The corrected method and full scaled ablation run are complete; higher milestones require adding the much larger NSD fMRI RSA evaluation.

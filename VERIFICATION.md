@@ -2,7 +2,7 @@
 
 ## Initial Assessment
 
-The corrective job `f7c01e38-d74` completed successfully. It ran the corrected paper-style weighted-cosine next-glimpse objective for all four scaled COCO ablation variants and wrote artifacts under `checkpoints/gpn_repro_v7_paperloss`. The current score files now point to those v7 artifacts.
+The corrective job `f7c01e38-d74` completed successfully. It ran the corrected paper-style weighted-cosine next-glimpse objective for all four scaled COCO ablation variants and wrote artifacts under `checkpoints/gpn_repro_v7_paperloss`. The follow-up CPU validation job `31cde867-bd4` refreshed the primary, train, and test score files through the hardened evaluator.
 
 ## Issues Found
 
@@ -12,16 +12,16 @@ The corrective job `f7c01e38-d74` completed successfully. It ran the corrected p
 ## Fixes Applied
 
 - Updated `eval/evaluate_gpn.py` and `scripts/evaluate.sh` so primary scoring reads fixed target features from `data/downloads/gpn_small_v3/test_features.npz` and only reads predictions plus parameter count from method artifacts.
+- Ran the hardened evaluator inside the container via job `31cde867-bd4`; it completed with exit code 0 and refreshed `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
 - Verified that `eval/` and `data/` do not import from `method/`, and that committed code does not reference `shared/`.
 - Verified all `scripts/download.sh` URLs with `curl -I -L --max-time 15`; COCO train2017, COCO val2017, COCO annotations, and ResNet-50 weights all returned 200 responses.
 - Reviewed job logs and v7 score artifacts. The corrected run supports the scaled behavioral proxy: recurrence improves next-glimpse prediction and temporal integration, while saccade conditioning improves spatial specificity.
-- Kept `action.yaml` as a CPU-only validation submission to refresh scores through the hardened evaluator inside the container, because login-node Python does not have NumPy.
 
 ## Final Judgment
 
-The workspace is close to ready for final gym use, with one lightweight validation job pending after the evaluator hardening patch. The method/results mismatch that previously forced a `none` milestone has been resolved by the completed v7 run.
+The workspace is ready for gym use at `core_claim_plus`. The problem/evaluation boundary is clean, primary and split evaluators read fixed data targets plus method predictions, downloads are portable, and the completed v7 run provides a nontrivial scaled behavioral benchmark for future agents. The main limitation is scope: this is a scaled COCO behavioral reproduction, not the paper's full NSD fMRI RSA result.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
+- Ready for gym use: yes
 - Confidence: medium
 - Key limitation: scaled behavioral COCO reproduction only; NSD fMRI brain-alignment remains out of scope.
