@@ -136,7 +136,7 @@ def main() -> None:
     parser.add_argument("--val-images", type=int, default=128)
     parser.add_argument("--test-images", type=int, default=128)
     parser.add_argument("--sequences-per-image", type=int, default=2)
-    parser.add_argument("--only", choices=["all", "gpn_rs", "gpn_b"], default="all")
+    parser.add_argument("--only", choices=["all", "gpn_rs", "gpn_r", "gpn_s", "gpn_b"], default="all")
     args = parser.parse_args()
     seed_everything(args.seed)
     if args.prepare_data:
@@ -156,6 +156,10 @@ def main() -> None:
     results = []
     if args.only in {"all", "gpn_rs"}:
         results.append(train_one(args, recurrence=True, provide_saccade=True, name="gpn_rs"))
+    if args.only in {"all", "gpn_r"}:
+        results.append(train_one(args, recurrence=True, provide_saccade=False, name="gpn_r"))
+    if args.only in {"all", "gpn_s"}:
+        results.append(train_one(args, recurrence=False, provide_saccade=True, name="gpn_s"))
     if args.only in {"all", "gpn_b"}:
         results.append(train_one(args, recurrence=False, provide_saccade=False, name="gpn_b"))
     Path(args.output_dir).mkdir(parents=True, exist_ok=True)

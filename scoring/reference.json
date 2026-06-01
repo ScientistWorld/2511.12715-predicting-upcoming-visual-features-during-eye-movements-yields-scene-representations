@@ -23,6 +23,22 @@
           "integration_slope": 0.0,
           "param_count_M": 10.3
         },
+        "gpn_s": {
+          "type": "proposed",
+          "cooccurrence_delta": 0.41,
+          "spatial_delta": 0.11,
+          "next_glimpse_cosine": 0.0,
+          "integration_slope": 0.0,
+          "param_count_M": 10.3
+        },
+        "gpn_r": {
+          "type": "proposed",
+          "cooccurrence_delta": 0.41,
+          "spatial_delta": 0.00046,
+          "next_glimpse_cosine": 0.0,
+          "integration_slope": 0.0,
+          "param_count_M": 20.9
+        },
         "gpn_rs": {
           "type": "proposed",
           "cooccurrence_delta": 0.41,

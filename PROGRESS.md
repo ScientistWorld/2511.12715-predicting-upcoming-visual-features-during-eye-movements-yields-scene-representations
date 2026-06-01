@@ -7,6 +7,8 @@
 - Implemented the GPN recurrent/saccade model and nonrecurrent/no-saccade control with the paper's contrastive next-glimpse loss.
 - Implemented method-agnostic evaluation over prediction artifacts.
 - GPU smoke job `3da8325b-669` successfully ran the full pipeline: feature extraction, GPN-RS training, GPN-B training, prediction export, and scoring.
+- Continuation audit confirmed the implementation is the paper's actual GPN-style next-glimpse contrastive algorithm rather than a surrogate, and `eval/` remains independent from `method/`.
+- Added the missing `gpn_r` and `gpn_s` variants so the scaled behavioral benchmark can cover the paper's full recurrence-by-saccade ablation grid.
 
 ## Results
 
@@ -33,7 +35,8 @@
 
 ## Remaining
 
-- Higher milestones would require adding NSD brain RSA data, reproducing brain alignment tables, or running broader ablations/backbones from the paper. These remain outside the completed scaled behavioral gym.
+- Current continuation job trains `gpn_r` and `gpn_s` on the same scaled COCO split, reusing the completed V4 `gpn_rs` and `gpn_b` artifacts. If it succeeds and preserves the expected recurrence/saccade pattern, this should support `core_claim_plus`.
+- Higher milestones beyond that would require adding NSD brain RSA data, reproducing brain alignment tables, or running additional backbones from the paper.
 
 ## Issues
 
@@ -43,6 +46,7 @@
 - Job `14517db6-552` completed. The model continued improving through epoch 12, suggesting undertraining was still a factor, but adjacent crops remained too similar for the identity diagnostic. Patched the scanpath generator to suppress immediate overlap and exposed dataset-size controls for the next run.
 - Job `29899ab6-182` completed. GPN-RS now shows the expected scaled spatial and temporal effects over GPN-B. Training was still improving at epoch 24, so a 36-epoch same-data run is worthwhile before stopping.
 - Job `eeb66b22-bc5` completed. The 36-epoch run improved GPN-RS again and is the final packaged result.
+- Local login-node Python does not currently have runtime packages such as NumPy installed, so lightweight module execution fails outside the container. This is not a reproduction blocker because the previous GPU jobs ran inside the packaged container, `environment/setup.sh` installs the required packages, and `validate.py --compare` still passes structurally.
 
 ## Deviations from Paper
 

@@ -14,7 +14,7 @@ set -e
 cd /home/user
 
 export GPN_DATA_DIR="${GPN_DATA_DIR:-/home/user/data/downloads/gpn_small_v3}"
-export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v4}"
+export GPN_OUTPUT_DIR="${GPN_OUTPUT_DIR:-/home/user/checkpoints/gpn_repro_v5_ablation}"
 export GPN_EPOCHS="${GPN_EPOCHS:-36}"
 export GPN_BATCH_SIZE="${GPN_BATCH_SIZE:-96}"
 export GPN_HIDDEN_SIZE="${GPN_HIDDEN_SIZE:-512}"
@@ -22,4 +22,15 @@ export GPN_TRAIN_IMAGES="${GPN_TRAIN_IMAGES:-1536}"
 export GPN_VAL_IMAGES="${GPN_VAL_IMAGES:-192}"
 export GPN_TEST_IMAGES="${GPN_TEST_IMAGES:-192}"
 export GPN_SEQUENCES_PER_IMAGE="${GPN_SEQUENCES_PER_IMAGE:-2}"
-bash scripts/method.sh
+
+mkdir -p "$GPN_OUTPUT_DIR"
+if [ -d /home/user/checkpoints/gpn_repro_v4 ]; then
+  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_rs.pt "$GPN_OUTPUT_DIR/" 2>/dev/null || true
+  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_rs_predictions.npz "$GPN_OUTPUT_DIR/" 2>/dev/null || true
+  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_b.pt "$GPN_OUTPUT_DIR/" 2>/dev/null || true
+  cp -n /home/user/checkpoints/gpn_repro_v4/gpn_b_predictions.npz "$GPN_OUTPUT_DIR/" 2>/dev/null || true
+fi
+
+GPN_ONLY=gpn_r bash scripts/method.sh
+GPN_ONLY=gpn_s bash scripts/method.sh
+bash scripts/evaluate.sh "$GPN_OUTPUT_DIR"

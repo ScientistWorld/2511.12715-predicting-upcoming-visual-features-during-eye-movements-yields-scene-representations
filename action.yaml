@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Scaled behavioral GPN reproduction is complete and validates. Final run supports the core active-vision next-glimpse prediction claim; broader NSD brain RSA and backbone ablations remain outside this packaged benchmark."
+notes: "Continuation audit restored core_claim. This job extends the scaled behavioral benchmark by training the missing gpn_r and gpn_s ablation variants on the existing v3 data, reusing v4 gpn_rs/gpn_b artifacts, then evaluating all four variants."

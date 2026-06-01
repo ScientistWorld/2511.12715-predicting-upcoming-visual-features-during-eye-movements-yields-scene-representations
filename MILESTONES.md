@@ -9,6 +9,9 @@
 - Final 36-epoch run shows GPN-RS outperforming the nonrecurrent/no-saccade control on next-glimpse prediction, spatial specificity, spatial gain over input, and temporal integration.
 - Workspace validates with `python3 validate.py --compare`; `scoring/scores.json` contains the reproduced proposed and baseline results for `scaled_coco_behavior`.
 
+### [2026-06-01 22:23] - core_claim
+- Continuation audit restored confidence in the previous `core_claim`: method code implements GPN next-glimpse contrastive prediction, evaluation reads saved artifacts independently, and repository validation passes.
+- Added first-class `gpn_r` and `gpn_s` variants to pursue the paper's full recurrence-by-saccade behavioral ablation before attempting to claim `core_claim_plus`.
+
 ## Stop Justification
-- Completed at milestone `core_claim`.
-- Higher milestones would require large/gated NSD brain RSA assets or broader paper ablations/backbones; the reusable scaled behavioral gym is complete and supports the central active-vision prediction claim.
+- Current active work is extending from `core_claim` toward `core_claim_plus` with the remaining behavioral ablations.
