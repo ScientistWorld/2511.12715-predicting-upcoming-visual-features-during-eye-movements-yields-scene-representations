@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -16,5 +16,9 @@
 - Completed the full 2x2 recurrence-by-saccade ablation grid: GPN-B, GPN-S, GPN-R, and GPN-RS.
 - Results support the paper's behavioral mechanism on an additional ablation axis: recurrence improves prediction/integration, and saccade access improves spatial specificity.
 
+### [2026-06-01 22:45] - core_claim
+- Continuation audit reset the milestone to `core_claim` and found that non-recurrent controls used a generic feed-forward stack rather than the paper's LSTM-equivalent no-temporal-state control.
+- Patched the non-recurrent control to run an LSTM independently at each time step and scheduled a fresh full ablation run in `checkpoints/gpn_repro_v6_lstmcontrol`.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`; higher milestones would require gated/large NSD brain RSA data or additional paper backbones.
+- Pending fresh ablation results after the non-recurrent-control fix.

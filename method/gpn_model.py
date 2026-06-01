@@ -6,30 +6,35 @@ import torch.nn.functional as F
 
 
 class NonRecurrentLSTM(nn.Module):
-    """Feed-forward replacement for the LSTM with no temporal state transfer.
+    """LSTM-equivalent control with no temporal state transfer.
 
-    This mirrors the paper's non-recurrent control: the same input/output shape as
-    the recurrent model, but each time step is processed independently.
+    The paper's non-recurrent variants use the same LSTM forward computation with
+    recurrent components effectively set to zero. We implement that by running a
+    PyTorch LSTM over each time step as a length-1 sequence, resetting hidden and
+    cell state every step. Input-to-hidden gates, biases, inter-layer transforms,
+    dropout, and output shapes therefore match the recurrent model, but no
+    information can pass between glimpses.
     """
 
     def __init__(self, input_size: int, hidden_size: int, num_layers: int, dropout: float = 0.0):
         super().__init__()
-        layers = []
-        for i in range(num_layers):
-            layers.append(nn.Linear(input_size if i == 0 else hidden_size, hidden_size))
-            layers.append(nn.LayerNorm(hidden_size))
-            layers.append(nn.ReLU())
-            if dropout:
-                layers.append(nn.Dropout(dropout))
-        self.net = nn.Sequential(*layers)
+        self.lstm = nn.LSTM(
+            input_size,
+            hidden_size,
+            num_layers=num_layers,
+            dropout=dropout if num_layers > 1 else 0.0,
+            batch_first=True,
+        )
         self.hidden_size = hidden_size
         self.num_layers = num_layers
 
     def forward(self, x: torch.Tensor, state=None):
         b, t, d = x.shape
-        y = self.net(x.reshape(b * t, d)).reshape(b, t, self.hidden_size)
-        h = y[:, -1, :].unsqueeze(0).repeat(self.num_layers, 1, 1)
-        c = torch.zeros_like(h)
+        flat = x.reshape(b * t, 1, d)
+        y, (h, c) = self.lstm(flat)
+        y = y.reshape(b, t, self.hidden_size)
+        h = h.reshape(self.num_layers, b, t, self.hidden_size)[:, :, -1, :]
+        c = c.reshape(self.num_layers, b, t, self.hidden_size)[:, :, -1, :]
         return y, (h, c)
 
 

@@ -43,6 +43,7 @@
 
 ## Issues
 
+- Continuation audit on 2026-06-01 found one implementation issue: the non-recurrent GPN controls used a generic feed-forward stack rather than the paper's LSTM-equivalent control with temporal state removed. Patched `method/gpn_model.py` so non-recurrent variants run a PyTorch LSTM independently at each time step with hidden/cell state reset, preserving LSTM gate computation without temporal transfer. A fresh ablation run is being submitted to `checkpoints/gpn_repro_v6_lstmcontrol`; the current `scores.json` remains from the previous V5 run until that job completes.
 - The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; the README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
 - Job `e98cc861-003` failed before running the method because the CUDA Ubuntu container exposes `python3` but not `python`. Patched scripts and container definition to use/provide `python3`.
 - Job `3da8325b-669` completed. The method ran, but the initial independent saliency jumps made the saccade-conditioned spatial signal too weak, and raw same-image feature similarity strongly favored identity copying. Patched the scanpath generator to use locally coherent saliency walks and added gain-over-input evaluation diagnostics.
