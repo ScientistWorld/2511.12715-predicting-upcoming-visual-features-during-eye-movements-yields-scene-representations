@@ -1,0 +1,56 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "input_dir": "/home/user/checkpoints/gpn_repro_v6_lstmcontrol",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "train",
+      "results": {
+        "gpn_b": {
+          "next_glimpse_cosine": 0.3237575888633728,
+          "cooccurrence_delta": 0.36263039863357943,
+          "spatial_delta": -0.02211727201938629,
+          "next_glimpse_gain_over_input": -0.25579380989074707,
+          "cooccurrence_gain_over_input": -0.11267233453691006,
+          "spatial_gain_over_input": 0.06802773475646973,
+          "integration_slope": -0.006062037604195733,
+          "param_count_M": 7.272958
+        },
+        "gpn_r": {
+          "next_glimpse_cosine": 0.39821019768714905,
+          "cooccurrence_delta": 0.37047100222359103,
+          "spatial_delta": -0.010868874378502369,
+          "next_glimpse_gain_over_input": -0.18134120106697083,
+          "cooccurrence_gain_over_input": -0.10483173094689846,
+          "spatial_gain_over_input": 0.07927613239735365,
+          "integration_slope": 0.004538140126637035,
+          "param_count_M": 7.272958
+        },
+        "gpn_rs": {
+          "next_glimpse_cosine": 0.4052795171737671,
+          "cooccurrence_delta": 0.3588174288161099,
+          "spatial_delta": 0.009129878133535385,
+          "next_glimpse_gain_over_input": -0.17427188158035278,
+          "cooccurrence_gain_over_input": -0.11648530435437959,
+          "spatial_gain_over_input": 0.0992748849093914,
+          "integration_slope": 0.005303762640271875,
+          "param_count_M": 7.272958
+        },
+        "gpn_s": {
+          "next_glimpse_cosine": 0.3364109396934509,
+          "cooccurrence_delta": 0.3558763808881243,
+          "spatial_delta": -0.0013001696206629276,
+          "next_glimpse_gain_over_input": -0.24314045906066895,
+          "cooccurrence_gain_over_input": -0.1194263522823652,
+          "spatial_gain_over_input": 0.08884483715519309,
+          "integration_slope": -0.0047982437270028145,
+          "param_count_M": 7.272958
+        }
+      }
+    }
+  }
+}
