@@ -31,6 +31,9 @@ if [ -d /home/user/checkpoints/gpn_repro_v4 ]; then
   cp -n /home/user/checkpoints/gpn_repro_v4/gpn_b_predictions.npz "$GPN_OUTPUT_DIR/" 2>/dev/null || true
 fi
 
-GPN_ONLY=gpn_r bash scripts/method.sh
-GPN_ONLY=gpn_s bash scripts/method.sh
+for variant in gpn_b gpn_s gpn_r gpn_rs; do
+  if [ ! -e "$GPN_OUTPUT_DIR/${variant}_predictions.npz" ]; then
+    GPN_ONLY="$variant" bash scripts/method.sh
+  fi
+done
 bash scripts/evaluate.sh "$GPN_OUTPUT_DIR"

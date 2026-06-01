@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Continuation audit restored core_claim. This job extends the scaled behavioral benchmark by training the missing gpn_r and gpn_s ablation variants on the existing v3 data, reusing v4 gpn_rs/gpn_b artifacts, then evaluating all four variants."
+milestone: core_claim_plus
+notes: "Job 62baae2a-342 completed the full scaled recurrence-by-saccade behavioral ablation grid. Validation passes with gpn_b, gpn_s, gpn_r, and gpn_rs scored; recurrence and saccade effects support core_claim_plus."

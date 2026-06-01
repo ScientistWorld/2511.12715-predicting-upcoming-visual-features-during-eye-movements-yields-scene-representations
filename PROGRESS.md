@@ -32,11 +32,14 @@
   - `gpn_b`: next-glimpse cosine 0.3282, co-occurrence delta 0.3515, spatial delta -0.0206, spatial gain over input 0.0645, integration slope -0.00404, 1.76M parameters.
   - `input_identity`: next-glimpse cosine 0.5822, co-occurrence delta 0.4701, spatial delta -0.0851.
 - V4 strengthens the core claim and is the final reported reproduction. GPN-RS improves over GPN-B on all central learned-prediction diagnostics in the scaled benchmark: next-glimpse prediction, spatial specificity, spatial gain over input, and integration over time.
+- V5 ablation completion on the same data adds the missing paper variants:
+  - `gpn_s`: next-glimpse cosine 0.3434, co-occurrence delta 0.3468, spatial delta 0.00447, spatial gain over input 0.0895, integration slope -0.00298, 1.76M parameters.
+  - `gpn_r`: next-glimpse cosine 0.3952, co-occurrence delta 0.3660, spatial delta -0.0116, spatial gain over input 0.0735, integration slope 0.00501, 7.27M parameters.
+  - Combined with V4 `gpn_b` and `gpn_rs`, this supports `core_claim_plus`: recurrence improves next-glimpse prediction and temporal integration (`gpn_r`/`gpn_rs` over `gpn_b`/`gpn_s`), while saccade access improves spatial specificity (`gpn_s`/`gpn_rs` over `gpn_b`/`gpn_r`). `gpn_rs` is the best combined variant on next-glimpse cosine, spatial specificity, spatial gain over input, and integration slope.
 
 ## Remaining
 
-- Current continuation job trains `gpn_r` and `gpn_s` on the same scaled COCO split, reusing the completed V4 `gpn_rs` and `gpn_b` artifacts. If it succeeds and preserves the expected recurrence/saccade pattern, this should support `core_claim_plus`.
-- Higher milestones beyond that would require adding NSD brain RSA data, reproducing brain alignment tables, or running additional backbones from the paper.
+- Higher milestones would require adding NSD brain RSA data, reproducing brain alignment tables, or running additional backbones from the paper.
 
 ## Issues
 
@@ -47,6 +50,7 @@
 - Job `29899ab6-182` completed. GPN-RS now shows the expected scaled spatial and temporal effects over GPN-B. Training was still improving at epoch 24, so a 36-epoch same-data run is worthwhile before stopping.
 - Job `eeb66b22-bc5` completed. The 36-epoch run improved GPN-RS again and is the final packaged result.
 - Local login-node Python does not currently have runtime packages such as NumPy installed, so lightweight module execution fails outside the container. This is not a reproduction blocker because the previous GPU jobs ran inside the packaged container, `environment/setup.sh` installs the required packages, and `validate.py --compare` still passes structurally.
+- Job `62baae2a-342` completed. It trained `gpn_r` and `gpn_s`, evaluated all four variants, and passed `python3 validate.py --compare`. Patched `method.train_gpn` afterward so repeated single-variant runs merge `training_summary.json` instead of overwriting it, and patched `scripts/run.sh` so fresh runs train any missing variants rather than assuming V4 artifacts are present.
 
 ## Deviations from Paper
 

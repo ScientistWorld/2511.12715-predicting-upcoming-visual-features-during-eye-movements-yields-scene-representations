@@ -162,8 +162,17 @@ def main() -> None:
         results.append(train_one(args, recurrence=False, provide_saccade=True, name="gpn_s"))
     if args.only in {"all", "gpn_b"}:
         results.append(train_one(args, recurrence=False, provide_saccade=False, name="gpn_b"))
-    Path(args.output_dir).mkdir(parents=True, exist_ok=True)
-    (Path(args.output_dir) / "training_summary.json").write_text(json.dumps(results, indent=2))
+    out_dir = Path(args.output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = out_dir / "training_summary.json"
+    existing = []
+    if summary_path.exists():
+        existing_data = json.loads(summary_path.read_text())
+        if isinstance(existing_data, list):
+            existing = existing_data
+    merged = {item["name"]: item for item in existing if isinstance(item, dict) and "name" in item}
+    merged.update({item["name"]: item for item in results})
+    summary_path.write_text(json.dumps(list(merged.values()), indent=2))
 
 
 if __name__ == "__main__":
