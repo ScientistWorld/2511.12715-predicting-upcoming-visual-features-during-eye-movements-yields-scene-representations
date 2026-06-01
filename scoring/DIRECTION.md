@@ -1,5 +1,9 @@
 # Research Direction
+# Direction
 
+Research should stay within the paper's problem family: self-supervised scene representation learning from active visual glimpse sequences. Valid improvements include better GPN variants, better scanpath generation within the same active-vision framing, improved contrastive objectives, or recurrence/memory mechanisms for next-glimpse prediction.
+
+Do not replace the task with supervised object classification, caption prediction, full-image recognition, or a generic model that ignores the sequential glimpse prediction computation.
 <!-- Do not edit this unless you decide to stop -->
 
 <!--

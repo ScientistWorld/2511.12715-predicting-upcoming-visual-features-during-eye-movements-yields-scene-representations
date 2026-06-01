@@ -15,7 +15,10 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-06-01 21:29] - none
+- Read the paper and official code release.
+- Implemented a scaled GPN reproduction pipeline preserving the paper's GPN architecture, contrastive next-glimpse objective, COCO glimpse-sequence setup, and recurrent/saccade ablation.
+- Prepared scripts and scoring for a first submitted GPU smoke job; no method run has completed yet.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

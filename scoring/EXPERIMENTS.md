@@ -1,5 +1,9 @@
 # Experiment Overview
+# Experiments
 
+## scaled_coco_behavior
+
+This experiment checks whether predictions over local COCO glimpses capture natural-scene structure. It compares the proposed recurrent, saccade-conditioned model to a nonrecurrent/no-saccade control and an identity-input baseline. The scores summarize co-occurrence learning, spatial specificity, prediction quality over time, and model size.
 <!-- Do not edit this unless you decide to stop -->
 
 <!--

@@ -17,4 +17,8 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+if [ ! -e /home/user/checkpoints/gpn_repro/gpn_b_predictions.npz ]; then
+  GPN_ONLY=gpn_b bash scripts/method.sh
+else
+  bash scripts/evaluate.sh /home/user/checkpoints/gpn_repro
+fi

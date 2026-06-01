@@ -77,9 +77,11 @@ ENV/
 .tox/
 .local/
 shared/
+method/upstream_gpn/
 
 # Credentials — never commit
 .git-credentials
+.git-shims/
 .env
 .envrc
 .claude/

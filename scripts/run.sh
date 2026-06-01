@@ -13,8 +13,7 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
-
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+export GPN_EPOCHS="${GPN_EPOCHS:-2}"
+export GPN_BATCH_SIZE="${GPN_BATCH_SIZE:-64}"
+export GPN_HIDDEN_SIZE="${GPN_HIDDEN_SIZE:-256}"
+bash scripts/method.sh

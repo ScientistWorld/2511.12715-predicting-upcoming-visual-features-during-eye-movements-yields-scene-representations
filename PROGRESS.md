@@ -2,36 +2,25 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Paper analysis completed for GPN architecture, training objective, datasets, and behavioral/brain-alignment evaluation.
+- Implemented a portable scaled COCO glimpse-sequence generator.
+- Implemented the GPN recurrent/saccade model and nonrecurrent/no-saccade control with the paper's contrastive next-glimpse loss.
+- Implemented method-agnostic evaluation over prediction artifacts.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- No completed job results yet. The next submitted job will extract features, train a short GPN-RS and GPN-B smoke run, and write `scoring/scores.json`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the first GPU job and inspect `scoring/scores.json`.
+- If the smoke run completes, increase epochs and/or dataset size until the behavioral metrics support the core claim.
+- Higher milestones would require adding NSD brain RSA data or more paper ablations.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; the README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- Paper: DeepGaze3 fixations over large COCO splits, SimCLR/ILSVRC/DINO backbones, hidden size 1024, and NSD fMRI RSA. Reproduction: public COCO subset, deterministic center-biased saliency scanpaths, local ResNet-50 ILSVRC avgpool embeddings, configurable smaller hidden size for smoke tests, and behavioral metrics first. Reason: the official raw DeepGaze HDF5 inputs are not directly bundled and NSD brain data is large/gated; the GPN computation and contrastive procedure are preserved.

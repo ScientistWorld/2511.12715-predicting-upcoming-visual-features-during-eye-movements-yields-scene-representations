@@ -9,22 +9,37 @@
 #
 # Update the storage estimate below as you add downloads.
 #
-# Estimated total download size: TODO GB
-# Estimated disk usage after extraction: TODO GB
+# Estimated total download size: 19.1 GB for COCO train2017 + val2017 +
+# annotations, plus 98 MB for ResNet-50 weights.
+# Estimated disk usage after extraction: about 20.5 GB.
 #
-# During reproduction, prefer downloading to shared directories
-# (shared/datasets/, shared/models/) so other papers can reuse them.
-# You do not need to run this script during reproduction — it exists
-# for future portability. Write it to download to workspace-local
-# paths (data/, checkpoints/) instead of the shared directories
-# so a future user with just the workspace can run this script and get everything they need.
+# This portability script writes to workspace-local data/downloads paths so a
+# fresh clone can reproduce the benchmark without machine-specific caches.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
-# TODO: implement downloads
-# Examples:
-#   wget -nc https://example.com/dataset.tar.gz -P data/
-#   python -c "from huggingface_hub import snapshot_download; snapshot_download('model/name', local_dir='checkpoints/')"
-#   huggingface-cli download Qwen/Qwen3-1.7B --local-dir /checkpoints/Qwen3-1.7B
+mkdir -p data/downloads/coco data/downloads/resnet
+
+fetch_zip () {
+  url="$1"
+  dest="$2"
+  marker="$3"
+  if [ ! -e "$marker" ]; then
+    wget -nc "$url" -P "$(dirname "$dest")"
+    unzip -n "$dest" -d data/downloads/coco
+  fi
+}
+
+fetch_zip http://images.cocodataset.org/zips/train2017.zip \
+  data/downloads/coco/train2017.zip data/downloads/coco/train2017
+fetch_zip http://images.cocodataset.org/zips/val2017.zip \
+  data/downloads/coco/val2017.zip data/downloads/coco/val2017
+fetch_zip http://images.cocodataset.org/annotations/annotations_trainval2017.zip \
+  data/downloads/coco/annotations_trainval2017.zip data/downloads/coco/annotations
+
+if [ ! -e data/downloads/resnet50-11ad3fa6.pth ]; then
+  wget -O data/downloads/resnet50-11ad3fa6.pth \
+    https://download.pytorch.org/models/resnet50-11ad3fa6.pth
+fi

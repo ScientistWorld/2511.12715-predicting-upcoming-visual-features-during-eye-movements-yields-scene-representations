@@ -1,5 +1,9 @@
 # Overview
+# Overview
 
+This paper argues that predicting upcoming visual features during eye movements is a self-supervised route to scene representations aligned with human visual cortex. The implemented reproduction trains Glimpse Prediction Networks on COCO glimpse sequences and evaluates whether next-glimpse predictions learn co-occurrence, saccade-conditioned spatial specificity, and recurrent integration.
+
+The environment includes a scaled, portable COCO benchmark, the GPN method, a nonrecurrent/no-saccade baseline, and method-agnostic scoring scripts.
 - **Paper ID:** <!-- e.g. 1706.03762 -->
 - **Title:** <!-- e.g. Attention Is All You Need -->
 - **Domain:** <!-- e.g. Computer Vision / Object Detection -->

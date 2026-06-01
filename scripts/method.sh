@@ -10,5 +10,13 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python -m method.train_gpn \
+  --prepare-data \
+  --data-dir /home/user/data/downloads/gpn_small \
+  --output-dir /home/user/checkpoints/gpn_repro \
+  --epochs "${GPN_EPOCHS:-6}" \
+  --batch-size "${GPN_BATCH_SIZE:-96}" \
+  --hidden-size "${GPN_HIDDEN_SIZE:-512}" \
+  --only "${GPN_ONLY:-all}"
+
+bash scripts/evaluate.sh /home/user/checkpoints/gpn_repro
