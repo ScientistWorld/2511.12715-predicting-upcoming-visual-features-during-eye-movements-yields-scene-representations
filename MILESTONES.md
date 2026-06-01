@@ -29,5 +29,10 @@
 - Extracted scaled COCO glimpse features, trained GPN-RS and GPN-B for two smoke epochs, wrote prediction artifacts, and generated `scoring/scores.json`.
 - The smoke run showed the full algorithm executes end-to-end, but the behavioral metrics do not yet support the paper's core claim.
 
+### [2026-06-01 22:36] - method_runs
+- GPU job `14517db6-552` completed a 12-epoch v2 run with hidden size 512.
+- GPN-RS validation loss and next-glimpse cosine improved steadily and exceeded GPN-B on next-glimpse cosine.
+- Core claim is still not met: co-occurrence remains below the identity-input diagnostic and spatial specificity is weak, so the next run regenerates less-overlapping scanpaths and trains longer.
+
 ## Stop Justification
 - Not stopped.

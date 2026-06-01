@@ -15,11 +15,16 @@
   - `gpn_b`: next-glimpse cosine 0.0553, co-occurrence delta 0.0524, spatial delta -0.0016, integration slope -0.0008, 0.66M parameters.
   - `input_identity`: next-glimpse cosine 0.6786, co-occurrence delta 0.4847, spatial delta approximately 0, 0 parameters.
 - This reaches `method_runs`: the paper's algorithm executes end-to-end. It does not yet reach `core_claim`, because the trained predictions are still much weaker than the identity-input diagnostic on raw similarity metrics.
+- V2 longer run with locally coherent scanpaths, 12 epochs, hidden size 512:
+  - `gpn_rs`: next-glimpse cosine 0.2704, co-occurrence delta 0.2536, spatial delta -0.0059, spatial gain over input 0.0210, integration slope 0.0003, 7.27M parameters.
+  - `gpn_b`: next-glimpse cosine 0.2482, co-occurrence delta 0.2554, spatial delta -0.0025, spatial gain over input 0.0243, integration slope -0.0010, 1.76M parameters.
+  - `input_identity`: next-glimpse cosine 0.6499, co-occurrence delta 0.4742, spatial delta -0.0269.
+- V2 improves substantially over the smoke run and confirms learning, but still does not support `core_claim`: identity copying remains stronger on raw co-occurrence and GPN-RS does not yet beat GPN-B on spatial specificity.
 
 ## Remaining
 
-- Run the longer v2 job with locally coherent scanpaths, hidden size 512, and 12 epochs.
-- Inspect gain-over-input metrics and determine whether GPN-RS now improves over GPN-B and identity-copy diagnostics.
+- Run the v3 job with less-overlapping scanpaths, 1,536 training images, hidden size 512, and 24 epochs.
+- Inspect whether lower current-next overlap makes the scaled benchmark discriminate prediction from identity copying and whether GPN-RS beats GPN-B on spatial and integration metrics.
 - Higher milestones would require adding NSD brain RSA data or more paper ablations.
 
 ## Issues
@@ -27,6 +32,7 @@
 - The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; the README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
 - Job `e98cc861-003` failed before running the method because the CUDA Ubuntu container exposes `python3` but not `python`. Patched scripts and container definition to use/provide `python3`.
 - Job `3da8325b-669` completed. The method ran, but the initial independent saliency jumps made the saccade-conditioned spatial signal too weak, and raw same-image feature similarity strongly favored identity copying. Patched the scanpath generator to use locally coherent saliency walks and added gain-over-input evaluation diagnostics.
+- Job `14517db6-552` completed. The model continued improving through epoch 12, suggesting undertraining was still a factor, but adjacent crops remained too similar for the identity diagnostic. Patched the scanpath generator to suppress immediate overlap and exposed dataset-size controls for the next run.
 
 ## Deviations from Paper
 

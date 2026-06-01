@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: method_runs
-notes: "Run v2 scaled GPN reproduction with locally coherent scanpaths, hidden size 512, 12 epochs, and gain-over-input evaluation diagnostics."
+notes: "Run v3 scaled GPN reproduction with less-overlapping scanpaths, 1536 train images, hidden size 512, 24 epochs, and evaluate whether GPN-RS clears the behavioral core claim."

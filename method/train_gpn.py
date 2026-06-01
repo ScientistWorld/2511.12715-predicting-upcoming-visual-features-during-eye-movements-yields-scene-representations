@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from data.gpn_sequences import GPNFeatureDataset, extract_features
+from data.gpn_sequences import GPNFeatureDataset, SequenceConfig, build_metadata, extract_features
 from method.gpn_model import GlimpsePredictionNetwork, cpc_loss, sequence_cosines
 
 
@@ -132,11 +132,27 @@ def main() -> None:
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--seed", type=int, default=12715)
     parser.add_argument("--prepare-data", action="store_true")
+    parser.add_argument("--train-images", type=int, default=768)
+    parser.add_argument("--val-images", type=int, default=128)
+    parser.add_argument("--test-images", type=int, default=128)
+    parser.add_argument("--sequences-per-image", type=int, default=2)
     parser.add_argument("--only", choices=["all", "gpn_rs", "gpn_b"], default="all")
     args = parser.parse_args()
     seed_everything(args.seed)
     if args.prepare_data:
-        extract_features(Path(args.data_dir))
+        data_dir = Path(args.data_dir)
+        if not (data_dir / "metadata.json").exists():
+            build_metadata(
+                data_dir,
+                SequenceConfig(
+                    train_images=args.train_images,
+                    val_images=args.val_images,
+                    test_images=args.test_images,
+                    sequences_per_image=args.sequences_per_image,
+                    seed=args.seed,
+                ),
+            )
+        extract_features(data_dir)
     results = []
     if args.only in {"all", "gpn_rs"}:
         results.append(train_one(args, recurrence=True, provide_saccade=True, name="gpn_rs"))

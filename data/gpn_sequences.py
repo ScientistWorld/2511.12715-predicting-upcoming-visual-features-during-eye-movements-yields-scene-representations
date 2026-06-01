@@ -78,17 +78,20 @@ def _saliency_points(img: Image.Image, n: int, rng: random.Random, cfg: Sequence
     prob[:, :margin] = 0
     prob[:, -margin:] = 0
     pts = [(cfg.image_size // 2, cfg.image_size // 2)]
-    step_sigma = cfg.image_size * 0.18
-    novelty_sigma = cfg.glimpse_size * 0.55
+    step_sigma = cfg.image_size * 0.24
+    novelty_sigma = cfg.glimpse_size * 0.75
+    close_sigma = cfg.glimpse_size * 0.45
     for _ in range(n - 1):
         prev_x, prev_y = pts[-1]
-        local = np.exp(-((xx - prev_x) ** 2 + (yy - prev_y) ** 2) / (2 * step_sigma**2))
+        dist2 = (xx - prev_x) ** 2 + (yy - prev_y) ** 2
+        local = np.exp(-dist2 / (2 * step_sigma**2))
+        not_too_close = 1.0 - np.exp(-dist2 / (2 * close_sigma**2))
         visited = np.zeros_like(prob)
         if pts:
             for vx, vy in pts:
                 visited += np.exp(-((xx - vx) ** 2 + (yy - vy) ** 2) / (2 * novelty_sigma**2))
         novelty = 1.0 / (1.0 + visited)
-        step_prob = prob * (0.25 + 0.75 * local) * novelty
+        step_prob = prob * (0.20 + 0.80 * local) * novelty * not_too_close
         flat = step_prob.reshape(-1)
         if flat.sum() <= 0:
             flat = prob.reshape(-1).copy()
