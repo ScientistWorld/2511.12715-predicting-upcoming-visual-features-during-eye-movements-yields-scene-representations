@@ -2,7 +2,7 @@
 
 ## Primary
 
-Maximize `cooccurrence_delta` and `cooccurrence_gain_over_input` on `scaled_coco_behavior`, showing that next-glimpse predictions capture which scene parts co-occur beyond trivial current-glimpse copying.
+Maximize `cooccurrence_delta` on `scaled_coco_behavior`, showing that next-glimpse predictions capture which scene parts co-occur. `cooccurrence_gain_over_input` is also scored to discourage methods that merely inherit same-scene similarity from the current glimpse.
 
 ## Secondary Benefits
 

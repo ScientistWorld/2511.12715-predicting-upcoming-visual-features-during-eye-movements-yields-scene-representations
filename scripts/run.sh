@@ -2,7 +2,8 @@
 # Final reproduction entrypoint.
 #
 # Trains any missing GPN ablation artifacts, then refreshes the primary and
-# train/test split scores from the same frozen output directory.
+# train/test split scores from the same frozen output directory. If all four
+# prediction files already exist, this is a CPU-only score refresh.
 
 set -e
 

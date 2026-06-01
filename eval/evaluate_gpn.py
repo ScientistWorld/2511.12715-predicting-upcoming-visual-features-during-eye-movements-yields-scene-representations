@@ -75,14 +75,36 @@ def _metrics_from_arrays(pred: np.ndarray, feats: np.ndarray, image_index: np.nd
     }
 
 
-def evaluate_prediction_file(path: Path) -> tuple[str, dict[str, float]]:
+DEFAULT_TARGETS = "/home/user/data/downloads/gpn_small_v3/test_features.npz"
+
+
+def _load_targets(path: Path) -> tuple[np.ndarray, np.ndarray]:
     data = np.load(path)
+    return np.asarray(data["features"]), np.asarray(data["image_index"])
+
+
+def _load_predictions(path: Path, expected_shape: tuple[int, ...]) -> tuple[np.ndarray, int]:
+    data = np.load(path)
+    if "predictions" not in data:
+        raise KeyError(f"{path} is missing required 'predictions' array")
+    pred = np.asarray(data["predictions"])
+    if pred.shape != expected_shape:
+        raise ValueError(f"{path} predictions shape {pred.shape} does not match expected {expected_shape}")
+    if not np.isfinite(pred).all():
+        raise ValueError(f"{path} contains non-finite predictions")
+    if "param_count" not in data:
+        raise KeyError(f"{path} is missing required 'param_count' scalar")
+    return pred, int(np.asarray(data["param_count"]).item())
+
+
+def evaluate_prediction_file(path: Path, target_features: np.ndarray, image_index: np.ndarray) -> tuple[str, dict[str, float]]:
     name = path.name.replace("_predictions.npz", "")
+    pred, param_count = _load_predictions(path, target_features[:, 1:, :].shape)
     metrics = _metrics_from_arrays(
-        data["predictions"],
-        data["features"],
-        data["image_index"],
-        int(np.asarray(data["param_count"]).item()),
+        pred,
+        target_features,
+        image_index,
+        param_count,
     )
     return name, metrics
 
@@ -91,11 +113,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-dir", default="/home/user/checkpoints/gpn_repro")
     parser.add_argument("--output", default="/home/user/scoring/scores.json")
+    parser.add_argument("--targets", default=DEFAULT_TARGETS)
     args = parser.parse_args()
     input_dir = Path(args.input_dir)
+    target_features, image_index = _load_targets(Path(args.targets))
     results = {}
     for pred_path in sorted(input_dir.glob("*_predictions.npz")):
-        name, metrics = evaluate_prediction_file(pred_path)
+        name, metrics = evaluate_prediction_file(pred_path, target_features, image_index)
         results[name] = metrics
     if not results:
         raise FileNotFoundError(f"No *_predictions.npz files found in {input_dir}")

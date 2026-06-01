@@ -27,4 +27,5 @@ cd /home/user
 mkdir -p scoring
 
 INPUT_DIR="${1:-/home/user/checkpoints/gpn_repro_v7_paperloss}"
-python3 -m eval.evaluate_gpn --input-dir "$INPUT_DIR" --output /home/user/scoring/scores.json
+TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
+python3 -m eval.evaluate_gpn --input-dir "$INPUT_DIR" --targets "$TARGETS" --output /home/user/scoring/scores.json

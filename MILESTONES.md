@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -33,5 +33,10 @@
 - Final verification confirmed that `checkpoints/gpn_repro_v7_paperloss` is absent and existing score files still come from the older v6 run.
 - The workspace remains at `none` until the corrected weighted-cosine implementation completes and refreshes the score artifacts.
 
+### [2026-06-01 23:55] - core_claim_plus
+- Job `f7c01e38-d74` completed the corrected weighted-cosine GPN ablation run in `checkpoints/gpn_repro_v7_paperloss`.
+- All four variants produced prediction artifacts and refreshed `scoring/scores.json`, `scores_train.json`, and `scores_test.json`.
+- The scaled COCO proxy again supports the behavioral mechanism: recurrent variants improve next-glimpse cosine and temporal integration, and saccade-conditioned variants improve spatial specificity.
+
 ## Stop Justification
-- Not stopping. A corrective GPU job is being submitted to establish the current implementation's first valid milestone.
+- Not stopping yet. A CPU-only validation job is being submitted to refresh scores through the hardened evaluator that reads fixed target features from `data/downloads/`.

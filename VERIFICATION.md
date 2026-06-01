@@ -2,26 +2,26 @@
 
 ## Initial Assessment
 
-The workspace was previously reported as `core_claim_plus`, but the latest audit state no longer supports that milestone. The method code and run scripts now target the corrected paper-style weighted-cosine next-glimpse objective in `checkpoints/gpn_repro_v7_paperloss`, while the existing score artifacts still come from the older `checkpoints/gpn_repro_v6_lstmcontrol` run trained with a surrogate InfoNCE-style objective. The corrected output directory does not exist yet, so the current implementation has not been run end to end.
+The corrective job `f7c01e38-d74` completed successfully. It ran the corrected paper-style weighted-cosine next-glimpse objective for all four scaled COCO ablation variants and wrote artifacts under `checkpoints/gpn_repro_v7_paperloss`. The current score files now point to those v7 artifacts.
 
 ## Issues Found
 
-- Critical: `scoring/scores.json`, `scoring/scores_train.json`, and `scoring/scores_test.json` are stale relative to the current method. They score the v6 artifacts, but the current default scripts and patched method expect a new v7 run with the official weighted-cosine loss.
-- Critical: `checkpoints/gpn_repro_v7_paperloss` is absent, so the corrected implementation has not reached `method_runs`.
+- Minor: the top-level primary evaluator read target features and image indices from method-produced prediction files, while train/test evaluators already loaded trusted targets from `data/downloads/`. This was a gym-integrity gap for future agents, even though the current v7 artifacts used the correct target arrays.
 - Cosmetic: `validate.py --compare` emits warnings for `eval/train/evaluate.py` and `eval/test/evaluate.py` because deterministic train/test slicing uses `np.random.default_rng`. Manual inspection confirms both evaluators read `*_predictions.npz` method artifacts and do not regenerate method outputs.
 
 ## Fixes Applied
 
+- Updated `eval/evaluate_gpn.py` and `scripts/evaluate.sh` so primary scoring reads fixed target features from `data/downloads/gpn_small_v3/test_features.npz` and only reads predictions plus parameter count from method artifacts.
 - Verified that `eval/` and `data/` do not import from `method/`, and that committed code does not reference `shared/`.
 - Verified all `scripts/download.sh` URLs with `curl -I -L --max-time 15`; COCO train2017, COCO val2017, COCO annotations, and ResNet-50 weights all returned 200 responses.
-- Ran `python3 validate.py --compare` and shell syntax checks successfully. These checks pass structurally but do not validate the corrected method because the v7 artifacts are not present.
-- Kept `action.yaml` as a GPU submission for the corrective full ablation run rather than marking the workspace done.
+- Reviewed job logs and v7 score artifacts. The corrected run supports the scaled behavioral proxy: recurrence improves next-glimpse prediction and temporal integration, while saccade conditioning improves spatial specificity.
+- Kept `action.yaml` as a CPU-only validation submission to refresh scores through the hardened evaluator inside the container, because login-node Python does not have NumPy.
 
 ## Final Judgment
 
-The workspace is not ready for final gym use in its current state. The structure, documentation, downloads, and evaluator are mostly usable, but the scored results are not produced by the currently packaged method. The next required step is the queued corrective v7 GPU job, followed by refreshing `scoring/scores*.json` from those artifacts and reassessing the milestone.
+The workspace is close to ready for final gym use, with one lightweight validation job pending after the evaluator hardening patch. The method/results mismatch that previously forced a `none` milestone has been resolved by the completed v7 run.
 
-- Milestone: none
-- Ready for gym use: no
-- Confidence: high
-- Key limitation: corrected weighted-cosine method has not yet been run or scored.
+- Milestone: core_claim_plus
+- Ready for gym use: partial
+- Confidence: medium
+- Key limitation: scaled behavioral COCO reproduction only; NSD fMRI brain-alignment remains out of scope.

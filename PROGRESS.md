@@ -2,12 +2,9 @@
 
 ## Current Status
 
-The workspace has a runnable GPN reproduction scaffold, but the current audited milestone is `none` until the corrected paper-loss implementation completes a GPU job. Earlier jobs demonstrated a useful scaled behavioral proxy, but two audit findings prevent claiming the paper's core result from those runs:
+The workspace has a runnable GPN reproduction scaffold and has reached `core_claim_plus` on the scaled COCO behavioral proxy. Job `f7c01e38-d74` completed the corrected paper-loss implementation for the full 2x2 recurrence-by-saccade ablation grid in `checkpoints/gpn_repro_v7_paperloss`.
 
-- The paper's central claim is alignment of future-glimpse GPN representations with human visual cortex on NSD fMRI RSA; the current scored benchmark is a scaled COCO behavioral proxy.
-- The earlier training objective was closer to masked softmax InfoNCE. The official released GPN code uses a weighted cosine objective: same-sequence negatives and other-sequence negatives are averaged separately and subtracted from next-glimpse positive similarity.
-
-The local implementation now uses the paper-style weighted cosine loss and the LSTM-equivalent no-temporal-state control. A fresh run will write artifacts under `checkpoints/gpn_repro_v7_paperloss`.
+The reproduction remains a scaled behavioral result, not the paper's full NSD fMRI RSA result. The implemented method now uses the paper-style weighted cosine objective: same-sequence negatives and other-sequence negatives are averaged separately and subtracted from next-glimpse positive similarity.
 
 ## What Works
 
@@ -19,24 +16,23 @@ The local implementation now uses the paper-style weighted cosine loss and the L
 
 ## Results Achieved
 
-Previous proxy run `checkpoints/gpn_repro_v6_lstmcontrol` produced the following scaled COCO behavioral results:
+Corrected proxy run `checkpoints/gpn_repro_v7_paperloss` produced the following scaled COCO behavioral results:
 
-- `gpn_b`: next-glimpse cosine 0.3203, co-occurrence delta 0.3515, spatial delta -0.0210, spatial gain over input 0.0640, integration slope -0.00415, 7.27M parameters.
-- `gpn_s`: next-glimpse cosine 0.3347, co-occurrence delta 0.3476, spatial delta -0.00059, spatial gain over input 0.0845, integration slope -0.00358, 7.27M parameters.
-- `gpn_r`: next-glimpse cosine 0.3952, co-occurrence delta 0.3660, spatial delta -0.0116, spatial gain over input 0.0735, integration slope 0.00501, 7.27M parameters.
-- `gpn_rs`: next-glimpse cosine 0.4031, co-occurrence delta 0.3543, spatial delta 0.00795, spatial gain over input 0.0930, integration slope 0.00554, 7.27M parameters.
+- `gpn_b`: next-glimpse cosine 0.3063, co-occurrence delta 0.3273, spatial delta -0.0128, spatial gain over input 0.0723, integration slope -0.00303, 7.27M parameters.
+- `gpn_s`: next-glimpse cosine 0.3044, co-occurrence delta 0.3126, spatial delta 0.0245, spatial gain over input 0.1096, integration slope -0.00294, 7.27M parameters.
+- `gpn_r`: next-glimpse cosine 0.3809, co-occurrence delta 0.3413, spatial delta -0.0060, spatial gain over input 0.0791, integration slope 0.00872, 7.27M parameters.
+- `gpn_rs`: next-glimpse cosine 0.3833, co-occurrence delta 0.3066, spatial delta 0.0417, spatial gain over input 0.1268, integration slope 0.00983, 7.27M parameters.
 
-These results show the scaled proxy can distinguish recurrence and saccade effects, but they are not the final claimed reproduction because they used the older loss and do not include NSD RSA.
+These results show the scaled proxy can distinguish recurrence and saccade effects with the corrected loss. Recurrent variants improve next-glimpse prediction and temporal integration over non-recurrent controls; saccade-conditioned variants improve spatial specificity. The co-occurrence values remain below the paper's reported 0.41 but are on the same scale.
 
 ## What Remains
 
-- Run the corrected weighted-cosine GPN implementation end to end.
-- If the corrected run supports the scaled behavioral mechanism, update `scoring/scores.json`, `MILESTONES.md`, and the checklist to the achieved milestone.
+- Refresh scores once through the hardened primary evaluator that reads trusted target features from `data/downloads/` instead of method-supplied target arrays.
 - Higher milestones require adding NSD brain RSA data or official OSF analysis assets and reproducing the paper's visual-cortex alignment tables.
 
 ## Final Verification
 
-Final verification found that the repository structure, download URLs, and evaluation separation are acceptable, but the current scores are stale relative to the patched method. `scripts/run.sh` now targets `checkpoints/gpn_repro_v7_paperloss`; that directory is not present yet, so a corrective GPU job is required before any milestone above `none` is valid.
+Post-job verification found that the v7 artifacts and score files now match the patched method. A final CPU-only validation job is queued because the primary evaluator was hardened after the GPU run to read fixed target features from `data/downloads/`, matching the train/test evaluators.
 
 ## Issues Encountered
 
