@@ -43,4 +43,4 @@
 - Primary, train, and test score files were refreshed from the existing v7 artifacts while reading fixed target features from `data/downloads/`.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`. The corrected method and full scaled ablation run are complete; higher milestones require adding the much larger NSD fMRI RSA evaluation.
+- Completed at milestone `core_claim_plus`.
