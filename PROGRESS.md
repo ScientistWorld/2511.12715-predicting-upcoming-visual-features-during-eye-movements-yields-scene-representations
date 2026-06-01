@@ -34,6 +34,10 @@ These results show the scaled proxy can distinguish recurrence and saccade effec
 - If the corrected run supports the scaled behavioral mechanism, update `scoring/scores.json`, `MILESTONES.md`, and the checklist to the achieved milestone.
 - Higher milestones require adding NSD brain RSA data or official OSF analysis assets and reproducing the paper's visual-cortex alignment tables.
 
+## Final Verification
+
+Final verification found that the repository structure, download URLs, and evaluation separation are acceptable, but the current scores are stale relative to the patched method. `scripts/run.sh` now targets `checkpoints/gpn_repro_v7_paperloss`; that directory is not present yet, so a corrective GPU job is required before any milestone above `none` is valid.
+
 ## Issues Encountered
 
 - The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; its README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.

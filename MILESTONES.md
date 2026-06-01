@@ -29,5 +29,9 @@
 - Patched `method/gpn_model.py` to use the official weighted cosine next-glimpse loss with separate same-sequence and other-sequence negative pools.
 - Current code has not yet completed a GPU run, so the milestone is downgraded to `none` pending the corrective `gpn_repro_v7_paperloss` job.
 
+### [2026-06-01 23:21] - none
+- Final verification confirmed that `checkpoints/gpn_repro_v7_paperloss` is absent and existing score files still come from the older v6 run.
+- The workspace remains at `none` until the corrected weighted-cosine implementation completes and refreshes the score artifacts.
+
 ## Stop Justification
 - Not stopping. A corrective GPU job is being submitted to establish the current implementation's first valid milestone.

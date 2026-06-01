@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: none
-notes: "Corrective full ablation run with official weighted cosine GPN loss in checkpoints/gpn_repro_v7_paperloss."
+notes: "Final verification found stale v6 scores after the paper-loss patch; run the corrective v7 full ablation in checkpoints/gpn_repro_v7_paperloss."
