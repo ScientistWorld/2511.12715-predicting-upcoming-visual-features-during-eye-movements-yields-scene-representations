@@ -1,19 +1,14 @@
 #!/bin/bash
-# Held-out test-slice evaluation for the research gym.
+# Hidden-test evaluation (run by the harness with no arguments).
 #
-# Scores the same method entries present in scoring/scores_train.json when that
-# file exists, using the independent eval/test/ code path.
-
+# Scores EVERY exported method in checkpoints/submissions/*.pt on held-out
+# scenes that live only in eval/test/. The evaluator runs each TorchScript model
+# itself (causally, glimpse by glimpse) and computes every number from the
+# model's outputs; see eval/test/evaluate.py. A method that fails gets the worst
+# value of every metric. The previous scores file is removed first, so a crash
+# can never leave stale numbers behind.
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
-
-if [ "$#" -ge 1 ]; then
-  python3 -m eval.test.evaluate --input-dir "$1" --targets "$TARGETS" --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
-else
-  python3 -m eval.test.evaluate --targets "$TARGETS" --output /home/user/scoring/scores_test.json --match-train /home/user/scoring/scores_train.json
-fi
+rm -f /home/user/scoring/scores_test.json
+python3 -m eval.test.evaluate --input-dir "${1:-/home/user/checkpoints/submissions}" --output /home/user/scoring/scores_test.json

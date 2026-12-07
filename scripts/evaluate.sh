@@ -1,31 +1,11 @@
 #!/bin/bash
-# Evaluation script — the standard way to evaluate work in this environment.
+# Standard evaluation for development: scores every exported method in
+# checkpoints/submissions/ (or the directory given as $1) on the agent-visible
+# dev split and writes scoring/scores.json. Uses only code in eval/.
 #
-# This script must be SELF-CONTAINED using only code in eval/.
-# Do NOT import from method/ — evaluate.sh must work even when the
-# paper's method code is hidden from a scientist agent.
-#
-# Design it so that anyone following the same output format can run
-# this script to evaluate their results.
-#
-# OUTPUT CONTRACT: This script MUST write scoring/scores.json containing
-# a JSON dict nested by experiment, e.g.:
-#   {"imagenet_classification": {"top1_accuracy": 82.1, "top5_accuracy": 94.8}}
-# Experiment and metric names must match the keys in scoring/reference.json.
-# This file is read by the system for automated comparison.
-#
-# Example usage:
-#   ./evaluate.sh <method_and_run_name>                             # evaluate with defaults
-#   ./evaluate.sh <method_and_run_name> checkpoints/epoch_10.pt     # evaluate a specific checkpoint
-#
-# Called from run.sh after training, or independently.
-
+# A method is evaluated through its exported TorchScript model
+# (checkpoints/submissions/<name>.pt); see briefing/evaluation.md.
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-INPUT_DIR="${1:-/home/user/checkpoints/gpn_repro_v7_paperloss}"
-TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
-python3 -m eval.evaluate_gpn --input-dir "$INPUT_DIR" --targets "$TARGETS" --output /home/user/scoring/scores.json
+python3 -m eval.train.evaluate --input-dir "${1:-/home/user/checkpoints/submissions}" --output /home/user/scoring/scores.json

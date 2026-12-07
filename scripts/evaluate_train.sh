@@ -1,15 +1,11 @@
 #!/bin/bash
-# Train-slice evaluation for the research gym.
+# Train-side evaluation on the agent-visible dev split.
 #
-# Mirrors scripts/evaluate.sh's method-agnostic contract: read pre-generated
-# *_predictions.npz artifacts from an input directory and write a scoring JSON.
-
+# Scores every exported method in checkpoints/submissions/*.pt with the same
+# interface and metrics as the hidden test, on dev scenes
+# (data/downloads/gpn_v4/dev_features.npz). Writes scoring/scores_train.json.
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
-INPUT_DIR="${1:-/home/user/checkpoints}"
-TARGETS="${2:-/home/user/data/downloads/gpn_small_v3/test_features.npz}"
-python3 -m eval.train.evaluate --input-dir "$INPUT_DIR" --targets "$TARGETS" --output /home/user/scoring/scores_train.json
+rm -f /home/user/scoring/scores_train.json
+python3 -m eval.train.evaluate --input-dir "${1:-/home/user/checkpoints/submissions}" --output /home/user/scoring/scores_train.json

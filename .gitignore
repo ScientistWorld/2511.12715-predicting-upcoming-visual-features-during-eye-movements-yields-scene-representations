@@ -234,3 +234,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Hardened gym: the hidden test features ARE committed; their source images are not.
+!eval/test/hidden_test.npz
+eval/test/hidden_images/

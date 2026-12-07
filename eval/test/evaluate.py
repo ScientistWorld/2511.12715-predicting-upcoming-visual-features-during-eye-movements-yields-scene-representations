@@ -1,224 +1,360 @@
+"""Hidden-test evaluator for the active-vision next-glimpse benchmark.
+
+Scores every exported method found in the submissions directory
+(default: checkpoints/submissions/*.pt) on held-out scenes that exist only in
+eval/test/hidden_test.npz.
+
+Method interface (identical to eval/train/): a TorchScript module saved with
+``torch.jit.save`` whose ``forward(glimpses, saccades)`` takes
+
+* ``glimpses``  float32 [B, T, 2048]: embeddings of the glimpses seen so far
+* ``saccades``  float32 [B, T, 2]: displacement from fixation t to fixation t+1
+  (x, y; units of image width), i.e. the saccade about to be made after glimpse t
+
+and returns float32 [B, T, 2048] (or [B, 2048]): the predicted embedding of the
+glimpse that follows glimpse t. Only the output for the last position is used.
+
+The evaluator runs the model itself, causally: for each step t it passes only
+glimpses 0..t and saccades 0..t, so no method can see the glimpse it is asked to
+predict. Each call holds at most 8 sequences from 8 different scenes, and the
+module is re-loaded from its file for every such group, so no state or batch
+statistics carry information between sequences. Every scored number is computed
+here from the returned predictions and the hidden targets; nothing the method
+writes is trusted. A method that fails to load, raises, returns a wrong shape or
+non-finite values, or exceeds the size cap is scored with the worst value of
+every metric.
+"""
 from __future__ import annotations
 
 import argparse
+import hashlib
+import io
 import json
+import math
+import os
+import zipfile
 from pathlib import Path
 
 import numpy as np
-
+import torch
+import torch.nn.functional as F
 
 EXPERIMENT_NAME = "scaled_coco_behavior"
-SPLIT_SEED = 251112715
 SLICE = "test"
-DEFAULT_TARGETS = "/home/user/data/downloads/gpn_small_v3/test_features.npz"
+HERE = Path(__file__).resolve().parent
+DEFAULT_HIDDEN = HERE / "hidden_test.npz"
+DEFAULT_SUBMISSIONS = Path("/home/user/checkpoints/submissions")
+DEFAULT_OUTPUT = Path("/home/user/scoring/scores_test.json")
+SIZE_CAP_MB = 256.0
+SCENES_PER_CALL = 8
+EMBED_DIM = 2048
+REFIXATION_COS = 0.999
+LATE_STEP = 3
+
+# Worst attainable value of every reported metric (used for failed runs).
+WORST = {
+    "heldout_contrastive_margin": -2.0,
+    "late_step_margin": -2.0,
+    "scene_retrieval_auc": 0.0,
+    "within_scene_auc": 0.0,
+    "late_step_scene_auc": 0.0,
+    "late_step_within_auc": 0.0,
+    "next_glimpse_mrr": 0.0,
+    "next_glimpse_recall_at_10": 0.0,
+    "spatial_gain_over_input": -4.0,
+    "spatial_delta": -2.0,
+    "cooccurrence_delta": -2.0,
+    "cooccurrence_gain_over_input": -4.0,
+    "other_scene_cosine": 1.0,
+    "next_glimpse_cosine": -1.0,
+    "next_glimpse_gain_over_input": -2.0,
+    "integration_slope": -1.0,
+    "param_count_M": SIZE_CAP_MB / 4.0,
+    "model_size_MB": SIZE_CAP_MB,
+}
 
 
-def _norm(x: np.ndarray) -> np.ndarray:
-    return x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-8)
+# --------------------------------------------------------------------------- data
+
+def _unlock(paths: list[Path]) -> None:
+    for p in paths:
+        try:
+            if p.is_dir():
+                os.chmod(p, 0o755)
+            elif p.exists():
+                os.chmod(p, 0o644)
+        except OSError:
+            pass
 
 
-def _mean_next_cos(pred: np.ndarray, feats: np.ndarray) -> float:
-    return float((_norm(pred) * _norm(feats[:, 1:, :])).sum(axis=-1).mean())
+def _lock(paths: list[Path]) -> None:
+    for p in paths:
+        try:
+            if p.exists():
+                os.chmod(p, 0)
+        except OSError:
+            pass
 
 
-def _cooccurrence_delta_for_repr(repr0: np.ndarray, feats: np.ndarray, image_index: np.ndarray) -> float:
-    p0 = _norm(repr0)
-    f = _norm(feats[:, 1:, :])
-    flat_f = f.reshape(-1, f.shape[-1])
-    flat_img = np.repeat(image_index, f.shape[1])
-    vals = []
-    for i in range(p0.shape[0]):
-        sims = flat_f @ p0[i]
-        same = flat_img == image_index[i]
-        other = ~same
-        vals.append(float(sims[same].mean() - sims[other].mean()))
-    return float(np.mean(vals))
-
-
-def _cooccurrence_delta(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray) -> float:
-    return _cooccurrence_delta_for_repr(pred[:, 0, :], feats, image_index)
-
-
-def _spatial_delta_for_repr(repr_seq: np.ndarray, feats: np.ndarray) -> float:
-    p = _norm(repr_seq)
-    targets = _norm(feats[:, 1:, :])
-    next_sim = (p * targets).sum(axis=-1)
-    vals = []
-    for t in range(p.shape[1]):
-        same_scene_other = []
-        for j in range(targets.shape[1]):
-            if j != t:
-                same_scene_other.append((p[:, t, :] * targets[:, j, :]).sum(axis=-1))
-        if same_scene_other:
-            other = np.stack(same_scene_other, axis=1).mean(axis=1)
-            vals.append(next_sim[:, t] - other)
-    return float(np.concatenate(vals).mean())
-
-
-def _spatial_delta(pred: np.ndarray, feats: np.ndarray) -> float:
-    return _spatial_delta_for_repr(pred, feats)
-
-
-def _slice_indices(image_index: np.ndarray) -> np.ndarray:
-    groups = np.unique(image_index)
-    rng = np.random.default_rng(SPLIT_SEED)
-    shuffled = groups[rng.permutation(len(groups))]
-
-    target = len(image_index) / 2.0
-    train_groups = []
-    selected_count = 0
-    for group in shuffled:
-        group_count = int(np.count_nonzero(image_index == group))
-        if train_groups and selected_count + group_count > target:
-            break
-        train_groups.append(group)
-        selected_count += group_count
-
-    if not train_groups:
-        train_groups = [shuffled[0]]
-
-    train_mask = np.isin(image_index, np.asarray(train_groups))
-    return np.flatnonzero(~train_mask)
-
-
-def _metrics_from_arrays(pred: np.ndarray, feats: np.ndarray, image_index: np.ndarray, param_count: int) -> dict[str, float]:
-    next_cos_by_t = (_norm(pred) * _norm(feats[:, 1:, :])).sum(axis=-1).mean(axis=0)
-    slope = float(np.polyfit(np.arange(len(next_cos_by_t)), next_cos_by_t, 1)[0]) if len(next_cos_by_t) > 1 else 0.0
-    current = feats[:, :-1, :]
-    input_next_cos = _mean_next_cos(current, feats)
-    input_cooccurrence = _cooccurrence_delta_for_repr(feats[:, 0, :], feats, image_index)
-    input_spatial = _spatial_delta_for_repr(current, feats)
-    next_cos = _mean_next_cos(pred, feats)
-    cooccurrence = _cooccurrence_delta(pred, feats, image_index)
-    spatial = _spatial_delta(pred, feats)
-    return {
-        "next_glimpse_cosine": next_cos,
-        "cooccurrence_delta": cooccurrence,
-        "spatial_delta": spatial,
-        "next_glimpse_gain_over_input": next_cos - input_next_cos,
-        "cooccurrence_gain_over_input": cooccurrence - input_cooccurrence,
-        "spatial_gain_over_input": spatial - input_spatial,
-        "integration_slope": slope,
-        "param_count_M": float(param_count) / 1_000_000.0,
+def load_hidden(path: Path, check_hash: bool = True) -> tuple[dict, str]:
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if check_hash:
+        expected_file = path.with_suffix(".sha256")
+        expected = expected_file.read_text().strip() if expected_file.exists() else None
+        if expected != digest:
+            raise RuntimeError(f"hidden test file {path} does not match its recorded checksum")
+    d = np.load(io.BytesIO(raw))
+    feats = d["glimpses"].astype(np.float32)[d["index"].astype(np.int64)]
+    data = {
+        "features": torch.from_numpy(feats),
+        "fixations": torch.from_numpy(d["fixations"].astype(np.float32)),
+        "scene": torch.from_numpy(d["scene"].astype(np.int64)),
     }
+    return data, digest
 
 
-def _method_name(path: Path, root: Path) -> str:
-    stem = path.name.replace("_predictions.npz", "")
-    if path.parent.resolve() == root.resolve():
-        return stem
-    rel = path.relative_to(root).with_suffix("")
-    return str(rel).replace("_predictions", "")
+def call_groups(scene: np.ndarray, per_call: int = SCENES_PER_CALL) -> list[np.ndarray]:
+    """Groups of sequence indices; sequences in one group come from distinct scenes."""
+    seen: dict[int, int] = {}
+    rank = np.zeros(len(scene), dtype=np.int64)
+    for i, s in enumerate(scene.tolist()):
+        rank[i] = seen.get(s, 0)
+        seen[s] = rank[i] + 1
+    order = np.lexsort((scene, rank))
+    groups: list[np.ndarray] = []
+    cur: list[int] = []
+    cur_scenes: set[int] = set()
+    for i in order.tolist():
+        if len(cur) == per_call or scene[i] in cur_scenes:
+            groups.append(np.asarray(cur))
+            cur, cur_scenes = [], set()
+        cur.append(i)
+        cur_scenes.add(int(scene[i]))
+    if cur:
+        groups.append(np.asarray(cur))
+    return groups
 
 
-def _prediction_files(input_dir: Path) -> dict[str, Path]:
-    if input_dir.is_file():
-        return {input_dir.name.replace("_predictions.npz", ""): input_dir}
+# --------------------------------------------------------------------------- running a method
 
-    direct = sorted(input_dir.glob("*_predictions.npz"))
-    paths = direct if direct else sorted(input_dir.glob("**/*_predictions.npz"))
-    files: dict[str, Path] = {}
-    for path in paths:
-        name = _method_name(path, input_dir)
-        if name in files:
-            raise ValueError(f"Duplicate method key {name!r} for {files[name]} and {path}")
-        files[name] = path
-    return files
+def archive_size_mb(path: Path) -> float:
+    with zipfile.ZipFile(path) as z:
+        return sum(info.file_size for info in z.infolist()) / 1e6
 
 
-def _train_methods(path: Path) -> tuple[list[str], str | None]:
-    if not path.exists():
-        return [], None
+def run_method(path: Path, data: dict, device: torch.device) -> tuple[torch.Tensor, float, float]:
+    size_mb = archive_size_mb(path)
+    if size_mb > SIZE_CAP_MB:
+        raise ValueError(f"model archive is {size_mb:.1f} MB, above the {SIZE_CAP_MB:.0f} MB cap")
+    blob = path.read_bytes()
+    feats = data["features"]
+    fix = data["fixations"]
+    inputs = feats[:, :-1, :].contiguous()
+    sacc = (fix[:, 1:, :] - fix[:, :-1, :]).contiguous()
+    n, steps, dim = inputs.shape
+    preds = torch.zeros(n, steps, dim, dtype=torch.float32)
+    param_count = None
+    groups = call_groups(data["scene"].numpy())
+    with torch.no_grad(), torch.jit.optimized_execution(False):
+        for g in groups:
+            module = torch.jit.load(io.BytesIO(blob), map_location=device)
+            module.eval()
+            if param_count is None:
+                param_count = sum(p.numel() for p in module.parameters())
+            gi = torch.as_tensor(g)
+            xg = inputs[gi].to(device)
+            sg = sacc[gi].to(device)
+            for t in range(steps):
+                out = module(xg[:, : t + 1].clone(), sg[:, : t + 1].clone())
+                if not isinstance(out, torch.Tensor):
+                    raise TypeError("forward must return a Tensor")
+                if out.dim() == 3 and out.shape[0] == len(g) and out.shape[1] == t + 1 and out.shape[2] == dim:
+                    last = out[:, -1, :]
+                elif out.dim() == 2 and out.shape[0] == len(g) and out.shape[1] == dim:
+                    last = out
+                else:
+                    raise ValueError(f"forward returned shape {tuple(out.shape)} for input length {t + 1}")
+                preds[gi, t] = last.detach().to("cpu", torch.float32).clone()
+            del module
+    if not torch.isfinite(preds).all():
+        raise ValueError("predictions contain non-finite values")
+    return preds, float(param_count or 0) / 1e6, size_mb
 
-    data = json.loads(path.read_text())
-    input_dir = data.get("_metadata", {}).get("input_dir")
-    experiments = data.get("experiments", data)
-    exp = experiments.get(EXPERIMENT_NAME, {})
-    results = exp.get("results", exp)
-    return [name for name in results if not name.startswith("_")], input_dir
+
+# --------------------------------------------------------------------------- metrics
+
+def _query_stats(Z: torch.Tensor, Gn: torch.Tensor, seq_of, step_of, scene_of, chunk: int = 1024) -> dict:
+    """Per-query statistics of query embeddings Z [Q, D] against all targets Gn [Q, D]."""
+    Q = Gn.shape[0]
+    dev = Gn.device
+    keys = ["tgt", "scene_auc", "within_auc", "within_ok", "rank", "margin", "spatial", "same_scene", "other_scene"]
+    st = {k: torch.zeros(Q, dtype=torch.float64, device=dev) for k in keys}
+    for lo in range(0, Q, chunk):
+        r = torch.arange(lo, min(Q, lo + chunk), device=dev)
+        c = r.numel()
+        ar = torch.arange(c, device=dev)
+        valid = (Gn[r] @ Gn.T) <= REFIXATION_COS  # drops the target itself and near-duplicates of it
+        same_scene = scene_of[r, None] == scene_of[None, :]
+        same_seq = seq_of[r, None] == seq_of[None, :]
+        S = Z[r] @ Gn.T
+        tgt = S[ar, r]
+        gt = S > tgt[:, None]
+        below = (S < tgt[:, None]).float() + 0.5 * (S == tgt[:, None]).float()
+        os_m = valid & ~same_scene
+        ws_m = valid & same_scene
+        sq_m = valid & same_seq
+        oq_m = valid & ~same_seq
+        n_os = os_m.sum(1)
+        n_ws = ws_m.sum(1)
+        st["tgt"][r] = tgt.double()
+        st["scene_auc"][r] = ((below * os_m).sum(1) / n_os.clamp(min=1)).double()
+        st["within_auc"][r] = ((below * ws_m).sum(1) / n_ws.clamp(min=1)).double()
+        st["within_ok"][r] = (n_ws > 0).double()
+        st["rank"][r] = (1 + (gt & valid).sum(1)).double()
+        same_neg = (S * sq_m).sum(1) / sq_m.sum(1).clamp(min=1)
+        other_neg = (S * oq_m).sum(1) / oq_m.sum(1).clamp(min=1)
+        st["margin"][r] = (tgt - 0.5 * (same_neg + other_neg)).double()
+        own = same_seq.clone()
+        own[ar, r] = False
+        st["spatial"][r] = (tgt - (S * own).sum(1) / own.sum(1).clamp(min=1)).double()
+        st["same_scene"][r] = ((S * same_scene).sum(1) / same_scene.sum(1).clamp(min=1)).double()
+        st["other_scene"][r] = ((S * ~same_scene).sum(1) / (~same_scene).sum(1).clamp(min=1)).double()
+    return st
 
 
-def _load_targets(path: Path) -> tuple[np.ndarray, np.ndarray]:
-    data = np.load(path)
-    return np.asarray(data["features"]), np.asarray(data["image_index"])
+def _summaries(st: dict, step_of: torch.Tensor, steps: int) -> tuple[dict, dict]:
+    late = step_of >= LATE_STEP
+    first = step_of == 0
+    ok = st["within_ok"] > 0
+    per_step = {}
+    for name in ("tgt", "margin", "scene_auc", "within_auc"):
+        per_step[name] = [float(st[name][step_of == t].mean()) for t in range(steps)]
+    slope = float(np.polyfit(np.arange(steps), np.asarray(per_step["tgt"]), 1)[0]) if steps > 1 else 0.0
+    m = {
+        "heldout_contrastive_margin": float(st["margin"].mean()),
+        "late_step_margin": float(st["margin"][late].mean()),
+        "scene_retrieval_auc": float(st["scene_auc"].mean()),
+        "within_scene_auc": float(st["within_auc"][ok].mean()),
+        "late_step_scene_auc": float(st["scene_auc"][late].mean()),
+        "late_step_within_auc": float(st["within_auc"][late & ok].mean()),
+        "next_glimpse_mrr": float((1.0 / st["rank"]).mean()),
+        "next_glimpse_recall_at_10": float((st["rank"] <= 10).double().mean()),
+        "spatial_delta": float(st["spatial"].mean()),
+        "cooccurrence_delta": float((st["same_scene"][first] - st["other_scene"][first]).mean()),
+        "other_scene_cosine": float(st["other_scene"][first].mean()),
+        "next_glimpse_cosine": float(st["tgt"].mean()),
+        "integration_slope": slope,
+    }
+    return m, per_step
 
 
-def _load_predictions(path: Path, expected_shape: tuple[int, ...]) -> tuple[np.ndarray, int]:
-    data = np.load(path)
-    if "predictions" not in data:
-        raise KeyError(f"{path} is missing required 'predictions' array")
-    pred = np.asarray(data["predictions"])
-    if pred.shape != expected_shape:
-        raise ValueError(f"{path} predictions shape {pred.shape} does not match expected {expected_shape}")
-    if not np.isfinite(pred).all():
-        raise ValueError(f"{path} contains non-finite predictions")
-    if "param_count" not in data:
-        raise KeyError(f"{path} is missing required 'param_count' scalar")
-    return pred, int(np.asarray(data["param_count"]).item())
+def input_condition(features: torch.Tensor, scene: torch.Tensor, device: torch.device) -> tuple[dict, dict]:
+    """Statistics of the 'Input' condition (prediction = current glimpse)."""
+    return compute_metrics(features[:, :-1, :], features, scene, device, _input=None)
 
 
-def evaluate_prediction_file(path: Path, target_features: np.ndarray, image_index: np.ndarray) -> dict[str, float]:
-    pred, param_count = _load_predictions(path, target_features[:, 1:, :].shape)
-    idx = _slice_indices(image_index)
-    if len(idx) < 2:
-        raise ValueError(f"{path} has too few {SLICE} examples after splitting")
-    return _metrics_from_arrays(
-        pred[idx],
-        target_features[idx],
-        image_index[idx],
-        param_count,
-    )
+def compute_metrics(pred, features, scene, device, _input) -> tuple[dict, dict]:
+    n, t1, d = features.shape
+    steps = t1 - 1
+    Q = n * steps
+    feats = features.to(device)
+    Gn = F.normalize(feats[:, 1:, :].reshape(Q, d), dim=1, eps=1e-8)
+    Z = F.normalize(pred.to(device).reshape(Q, d), dim=1, eps=1e-8)
+    seq_of = torch.arange(n, device=device).repeat_interleave(steps)
+    step_of = torch.arange(steps, device=device).repeat(n)
+    scene_of = scene.to(device)[seq_of]
+    st = _query_stats(Z, Gn, seq_of, step_of, scene_of)
+    m, per_step = _summaries(st, step_of, steps)
+    if _input is not None:
+        m["spatial_gain_over_input"] = m["spatial_delta"] - _input["spatial_delta"]
+        m["cooccurrence_gain_over_input"] = m["cooccurrence_delta"] - _input["cooccurrence_delta"]
+        m["next_glimpse_gain_over_input"] = m["next_glimpse_cosine"] - _input["next_glimpse_cosine"]
+    return m, per_step
+
+
+def worst_metrics() -> dict:
+    return dict(WORST)
+
+
+# --------------------------------------------------------------------------- main
+
+def method_files(input_dir: Path) -> dict[str, Path]:
+    if not input_dir.is_dir():
+        return {}
+    return {p.stem: p for p in sorted(input_dir.glob("*.pt")) if p.is_file()}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--input-dir")
-    parser.add_argument("--output", default="/home/user/scoring/scores_test.json")
-    parser.add_argument("--match-train", default="/home/user/scoring/scores_train.json")
-    parser.add_argument("--targets", default=DEFAULT_TARGETS)
+    parser.add_argument("--input-dir", default=str(DEFAULT_SUBMISSIONS))
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    parser.add_argument("--hidden", default=str(DEFAULT_HIDDEN))
+    parser.add_argument("--no-checksum", action="store_true", help="for building/smoke tests only")
+    parser.add_argument("--save-predictions", default=None, help="optional dir for raw predictions (analysis only)")
     args = parser.parse_args()
 
-    train_methods, train_input_dir = _train_methods(Path(args.match_train))
-    input_dir = Path(args.input_dir or train_input_dir or "/home/user/checkpoints")
-    target_features, image_index = _load_targets(Path(args.targets))
-    pred_files = _prediction_files(input_dir)
-    if not pred_files:
-        raise FileNotFoundError(f"No *_predictions.npz files found in {input_dir}")
-
-    if train_methods:
-        missing = sorted(set(train_methods) - set(pred_files))
-        if missing:
-            raise FileNotFoundError(
-                f"Missing prediction files for train-scored methods in {input_dir}: {', '.join(missing)}"
-            )
-        names = train_methods
-    else:
-        names = sorted(pred_files)
-
-    results = {
-        name: evaluate_prediction_file(pred_files[name], target_features, image_index)
-        for name in names
-    }
-    scores = {
-        "_metadata": {
-            "slice": SLICE,
-            "input_dir": str(input_dir),
-            "targets": str(Path(args.targets)),
-            "matched_train_scores": str(Path(args.match_train)),
-            "split_seed": SPLIT_SEED,
-            "split_style": "image-index grouped deterministic complement half split",
-        },
-        "experiments": {
-            EXPERIMENT_NAME: {
-                "slice": SLICE,
-                "results": results,
-            }
-        },
-    }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
+    if output.exists():
+        output.unlink()
+    hidden = Path(args.hidden)
+    protect = [hidden, hidden.parent / "hidden_images"]
+    _unlock(protect)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    files = method_files(Path(args.input_dir))
+
+    results: dict[str, dict] = {}
+    failures: dict[str, str] = {}
+    diagnostics: dict[str, dict] = {}
+    meta: dict = {"slice": SLICE, "hidden_file": str(hidden), "submissions": str(args.input_dir),
+                  "size_cap_MB": SIZE_CAP_MB, "scenes_per_call": SCENES_PER_CALL, "device": str(device)}
+    try:
+        data, digest = load_hidden(hidden, check_hash=not args.no_checksum)
+    except Exception as exc:  # tampered or missing hidden test: every method fails
+        data, digest = None, None
+        meta["error"] = f"hidden test unavailable: {exc}"
+    if data is not None:
+        meta.update({"sha256": digest, "n_scenes": int(data["scene"].unique().numel()),
+                     "n_sequences": int(data["scene"].numel())})
+        inp, inp_steps = input_condition(data["features"], data["scene"], device)
+        meta["input_condition"] = inp
+        meta["input_condition_per_step"] = inp_steps
+        _lock(protect)
+    try:
+        for name, path in files.items():
+            if data is None:
+                results[name] = worst_metrics()
+                failures[name] = meta["error"]
+                continue
+            try:
+                preds, params_m, size_mb = run_method(path, data, device)
+                if args.save_predictions:
+                    sp = Path(args.save_predictions)
+                    sp.mkdir(parents=True, exist_ok=True)
+                    np.save(sp / f"{name}.npy", preds.numpy().astype(np.float16))
+                metrics, per_step = compute_metrics(preds, data["features"], data["scene"], device, _input=inp)
+                if not all(math.isfinite(v) for v in metrics.values()):
+                    raise ValueError("non-finite metric")
+                metrics["param_count_M"] = params_m
+                metrics["model_size_MB"] = size_mb
+                results[name] = {k: metrics[k] for k in WORST}
+                diagnostics[name] = {"per_step": per_step}
+                print(f"[{SLICE}] {name}: " + " ".join(f"{k}={v:.4f}" for k, v in results[name].items()), flush=True)
+            except Exception as exc:
+                results[name] = worst_metrics()
+                failures[name] = f"{type(exc).__name__}: {exc}"[:500]
+                print(f"[{SLICE}] {name}: FAILED ({failures[name]})", flush=True)
+    finally:
+        _unlock(protect)
+    meta["failures"] = failures
+    scores = {
+        "_metadata": meta,
+        "_diagnostics": diagnostics,
+        "experiments": {EXPERIMENT_NAME: {"slice": SLICE, "results": results}},
+    }
     output.write_text(json.dumps(scores, indent=2))
-    print(json.dumps(scores, indent=2))
+    print(f"wrote {output} ({len(results)} methods, {len(failures)} failed)")
 
 
 if __name__ == "__main__":
