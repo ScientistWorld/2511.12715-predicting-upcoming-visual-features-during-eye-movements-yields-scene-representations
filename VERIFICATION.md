@@ -1,5 +1,9 @@
 # Verification Report
 
+> Historical report from iteration 9 (old gym: `*_predictions.npz` interface, 7.27M model, `gpn_small_v3` data). It is superseded by the final hardening in `HARDENING.md`. The current gym uses TorchScript submissions run causally by `eval/`, the `gpn_v4` data and a hidden COCO test2017 test.
+
+# Verification Report
+
 ## Initial Assessment
 
 The corrective job `f7c01e38-d74` completed successfully. It ran the corrected paper-style weighted-cosine next-glimpse objective for all four scaled COCO ablation variants and wrote artifacts under `checkpoints/gpn_repro_v7_paperloss`. The follow-up CPU validation job `31cde867-bd4` refreshed the primary, train, and test score files through the hardened evaluator.

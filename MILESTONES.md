@@ -42,5 +42,10 @@
 - Job `31cde867-bd4` completed the CPU-only validation pass after evaluator hardening.
 - Primary, train, and test score files were refreshed from the existing v7 artifacts while reading fixed target features from `data/downloads/`.
 
+### [2026-12-07 01:45] - core_claim_plus
+- Final hardening (job `a5e81ccc-e6c`): the paper's architecture (hidden 1024, 27.3M) and training schedule restored, 16,384 COCO scenes x 10 scanpaths, hidden test on 384 COCO test2017 scenes run causally by the evaluator.
+- The 2x2 grid reproduces the paper's held-out prediction loss for the same backbone (Fig. S2B): GPN-RS margin 0.315 (paper ~0.315), S 0.264, R 0.250, B 0.206, Input 0.161; saccades give spatial specificity (within-scene AUC 0.72 vs 0.51), recurrence gives integration (late-step margin rises only for recurrent variants).
+- NSD fMRI RSA still not reproduced, so the milestone stays `core_claim_plus`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

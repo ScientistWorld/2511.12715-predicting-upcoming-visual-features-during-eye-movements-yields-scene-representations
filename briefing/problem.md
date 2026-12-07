@@ -1,17 +1,46 @@
 # Problem Definition
 
-The task is to learn scene-part structure from active visual experience. Inputs are sequences of local image glimpses sampled from natural scenes, starting at the image center and followed by eye-movement-like fixation locations. Each glimpse is represented by a pretrained vision backbone embedding. A method must predict the embedding of the next glimpse from the current glimpse sequence and, when allowed, the relative displacement vector to the next fixation.
+The task is to learn scene structure from active visual experience.
 
-Success is measured by whether predictions capture scene structure rather than merely copying inputs: predicted embeddings should be closer to other glimpses from the same scene than to glimpses from different scenes, closer to the actual next glimpse than to other same-scene glimpses when spatial transition information is available, and improve over successive glimpses when a method can use prior context.
+**Inputs.**
+- A natural scene, 256 × 256 px, is explored by a scanpath of 7 fixations.
+  Every scanpath starts at the image centre; later fixations follow a
+  centre-biased, saliency-driven eye-movement model.
+- Each fixation reveals a 91 px glimpse, represented by a frozen pretrained
+  vision backbone embedding (ImageNet ResNet-50 avgpool, 2048-D).
+- After each glimpse, the method also receives the saccade vector to the next
+  fixation (displacement, in units of image width).
+
+**Task.** After glimpse t, predict the embedding of glimpse t+1. The prediction
+may use only glimpses 0..t and the saccades so far, including the upcoming one.
+
+**What a good prediction does.** It should reflect the scene's structure rather
+than the current glimpse. It should:
+- be specific to the scene, ignoring what all glimpses have in common;
+- point to the content at the location the eyes are about to land on, rather
+  than elsewhere in the same scene;
+- improve as more of the scene has been seen.
 
 ## Research Question
 
-Can a model learn useful scene representations from sequential local views alone, using the temporal and spatial regularities that arise during active visual exploration?
+Can a model learn the co-occurrence, spatial arrangement and integration of
+scene parts from sequential local views alone, using the temporal and
+sensorimotor regularities of active vision, without labels?
 
 ## Why It Matters
 
-Natural scene understanding depends on relationships among parts, not just isolated object appearance. A reusable benchmark for active-vision prediction tests whether a method captures co-occurrence, spatial arrangement, and temporal integration without relying on labels for the evaluation target.
+Scene understanding depends on relations among parts, not only on isolated
+object appearance. In the paper, representations learned this way align with
+human visual cortex responses to natural scenes better than label- or
+caption-trained controls. This benchmark measures the behavioural side of that
+claim: does the predictor know what goes with what, and where?
 
 ## Success Criteria
 
-A successful method produces next-glimpse embeddings that score well on same-scene co-occurrence, displacement-specific next-location prediction, and improvement over a fixation sequence, while reporting model size so gains can be compared under a resource constraint.
+On held-out scenes, success means three things:
+- a high contrastive prediction margin: the prediction is closer to the true
+  next glimpse than to other glimpses of the scanpath and of other scenes;
+- a high margin late in the scanpath;
+- correct spatial retrieval of the next glimpse among the scene's other glimpses.
+
+All of this within a fixed model-size budget and on fixed training data.

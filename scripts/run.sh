@@ -13,7 +13,7 @@ set -uo pipefail
 cd /home/user
 ST=/home/user/checkpoints/stages
 mkdir -p "$ST"
-HARDENING="${HARDENING:-1}"
+HARDENING="${HARDENING:-0}"
 
 stage () {
   local name="$1"; shift

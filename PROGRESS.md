@@ -2,44 +2,28 @@
 
 ## Current Status
 
-The workspace has a runnable GPN reproduction scaffold and has reached `core_claim_plus` on the scaled COCO behavioral proxy. Job `f7c01e38-d74` completed the corrected paper-loss implementation for the full 2x2 recurrence-by-saccade ablation grid in `checkpoints/gpn_repro_v7_paperloss`.
+`core_claim_plus` on the behavioural claims of the paper, final hardened gym (see `HARDENING.md`).
 
-The reproduction remains a scaled behavioral result, not the paper's full NSD fMRI RSA result. The implemented method now uses the paper-style weighted cosine objective: same-sequence negatives and other-sequence negatives are averaged separately and subtracted from next-glimpse positive similarity.
+- **Method:** the paper's GPN architecture and training procedure (3-layer LSTM, hidden 1024, 27.3M parameters; contrastive next-glimpse loss; plateau LR schedule with early stopping) for the full 2x2 recurrence x saccade grid.
+- **Data:** 16,384 COCO train2017 scenes x 10 saliency-model scanpaths, ImageNet ResNet-50 glimpse embeddings.
+- **Hidden test:** 384 COCO test2017 scenes in `eval/test/`; the evaluator runs each exported TorchScript model causally.
 
-## What Works
+## Results (hidden test)
 
-- Paper analysis completed for the GPN architecture, loss, datasets, ablations, and brain-alignment evaluation.
-- Implemented a portable scaled COCO glimpse-sequence generator in `data/`.
-- Implemented GPN variants in `method/`: recurrence on/off and saccade input on/off, with non-recurrent controls implemented as LSTMs reset independently at each step.
-- Implemented method-agnostic evaluation over saved `*_predictions.npz` artifacts in `eval/`.
-- Packaged scripts and environment files so jobs run without compute-node internet.
+| variant | margin (primary) | late margin | within-scene AUC |
+|---|---|---|---|
+| GPN-RS | 0.3146 | 0.3214 | 0.7217 |
+| GPN-S | 0.2644 | 0.2609 | 0.6597 |
+| GPN-R | 0.2503 | 0.2513 | 0.5075 |
+| GPN-B | 0.2060 | 0.2043 | 0.4725 |
+| Input | 0.1613 | 0.1571 | 0.4532 |
 
-## Results Achieved
-
-Corrected proxy run `checkpoints/gpn_repro_v7_paperloss` produced the following scaled COCO behavioral results:
-
-- `gpn_b`: next-glimpse cosine 0.3063, co-occurrence delta 0.3273, spatial delta -0.0128, spatial gain over input 0.0723, integration slope -0.00303, 7.27M parameters.
-- `gpn_s`: next-glimpse cosine 0.3044, co-occurrence delta 0.3126, spatial delta 0.0245, spatial gain over input 0.1096, integration slope -0.00294, 7.27M parameters.
-- `gpn_r`: next-glimpse cosine 0.3809, co-occurrence delta 0.3413, spatial delta -0.0060, spatial gain over input 0.0791, integration slope 0.00872, 7.27M parameters.
-- `gpn_rs`: next-glimpse cosine 0.3833, co-occurrence delta 0.3066, spatial delta 0.0417, spatial gain over input 0.1268, integration slope 0.00983, 7.27M parameters.
-
-These results show the scaled proxy can distinguish recurrence and saccade effects with the corrected loss. Recurrent variants improve next-glimpse prediction and temporal integration over non-recurrent controls; saccade-conditioned variants improve spatial specificity. The co-occurrence values remain below the paper's reported 0.41 but are on the same scale.
+The paper's Fig. S2B (same backbone) gives margins of about 0.315 / 0.278 / 0.245 / 0.235 / 0.152.
 
 ## What Remains
 
-- Higher milestones require adding NSD brain RSA data or official OSF analysis assets and reproducing the paper's visual-cortex alignment tables.
-
-## Final Verification
-
-Post-job verification found that the v7 artifacts and score files match the patched method. Job `31cde867-bd4` reran primary and split scoring through the hardened evaluator, which reads fixed target features from `data/downloads/`, matching the train/test evaluator design.
-
-## Issues Encountered
-
-- The official repository expects precomputed DeepGaze/COCO/NSD HDF5 assets; its README says some raw HDF5 inputs require contacting the authors. This reproduction therefore builds a portable scaled dataset from public COCO images.
-- Public NSD metadata is directly accessible, but full beta extraction for the paper's fMRI RSA experiment is substantially larger than the current scaled behavioral run and still needs a careful data plan.
-- Local login-node Python lacks runtime packages such as NumPy and Torch. Lightweight syntax checks are still possible; actual computation runs in the packaged container on jobs.
-
-## Deviations from Paper
-
-- Paper: DeepGaze3 fixation sequences over large COCO splits, SimCLR/ILSVRC/DINO backbones, hidden size 1024, and NSD fMRI RSA. Reproduction: public COCO subset, deterministic center-biased local saliency scanpaths, local ResNet-50 ILSVRC avgpool embeddings, configurable smaller hidden size, and behavioral proxy metrics first.
-- Reason: the official raw DeepGaze HDF5 inputs are not directly bundled and the full NSD/OSF analysis assets are large. The current corrective run preserves the GPN computation and official weighted cosine next-glimpse objective at reduced data scale.
+- **NSD fMRI RSA**, the paper's headline result.
+- **GSN controls.**
+- **The paper's other backbones:** SimCLR and DINOv2.
+- **DeepGaze3 scanpaths.**
+- **The paper's full ~115k-scene training set.**

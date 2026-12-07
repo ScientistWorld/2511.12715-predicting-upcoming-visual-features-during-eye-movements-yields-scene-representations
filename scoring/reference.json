@@ -1,43 +1,74 @@
 {
   "experiments": {
     "scaled_coco_behavior": {
-      "description": "Behavioral active-vision benchmark: next-glimpse prediction should learn co-occurrence, spatial specificity from transition information, and improved prediction over a sequence. Reference values are the paper's reported behavioral effects where numeric values are available.",
+      "description": "Next-glimpse prediction along human-like scanpaths over held-out natural scenes (COCO test2017 scenes kept in eval/test/; 384 scenes x 4 scanpaths x 7 fixations; ImageNet ResNet-50 avgpool glimpse embeddings). The evaluator runs each exported model causally and scores its predictions against the true next-glimpse embeddings. Scored: the paper's held-out prediction criterion (contrastive margin, all glimpses and late glimpses) and saccade-specific spatial retrieval within a scene.",
       "weight": 1.0,
-      "primary_metric": "cooccurrence_delta",
+      "primary_metric": "heldout_contrastive_margin",
       "metrics": {
-        "cooccurrence_delta": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean cosine advantage for same-scene target glimpses over other-scene target glimpses."},
-        "spatial_delta": {"higher_is_better": true, "coefficient": 0.7, "description": "Mean cosine advantage for the actual next glimpse over other target glimpses from the same scene."},
-        "next_glimpse_cosine": {"higher_is_better": true, "coefficient": 0.6, "description": "Average cosine similarity between predicted and actual next-glimpse embeddings."},
-        "cooccurrence_gain_over_input": {"higher_is_better": true, "coefficient": 0.8, "description": "Co-occurrence advantage after subtracting the same statistic from untransformed input glimpses."},
-        "spatial_gain_over_input": {"higher_is_better": true, "coefficient": 0.6, "description": "Spatial-specificity advantage after subtracting the same statistic from untransformed input glimpses."},
-        "next_glimpse_gain_over_input": {"higher_is_better": true, "coefficient": 0.4, "description": "Next-glimpse cosine gain relative to using the current input glimpse embedding as the prediction."},
-        "integration_slope": {"higher_is_better": true, "coefficient": 0.4, "description": "Linear trend in next-glimpse prediction cosine across the fixation sequence, rewarding improvement over time."},
-        "param_count_M": {"higher_is_better": false, "coefficient": -0.1, "description": "Trainable parameter count in millions, included as a small resource constraint so improvements are not rewarded solely for scaling model size."}
+        "heldout_contrastive_margin": {"higher_is_better": true, "coefficient": 1.0, "description": "Negative of the paper's contrastive prediction loss on held-out scenes: cosine(prediction, true next glimpse) minus the mean of (mean cosine to the other glimpses of the same scanpath) and (mean cosine to glimpses of all other scanpaths); near-duplicate refixations excluded. Averaged over all 6 prediction steps."},
+        "late_step_margin": {"higher_is_better": true, "coefficient": 0.5, "description": "The same margin restricted to prediction steps 3-5 (after 4-6 glimpses have been seen): rewards integrating information across the glimpse sequence."},
+        "within_scene_auc": {"higher_is_better": true, "coefficient": 0.5, "description": "Fraction of the other glimpses of the same scene that the prediction ranks below the true next glimpse (cosine; ties count half): tests knowledge of the spatial arrangement of scene parts given the upcoming eye movement. 0.5 = no spatial specificity."},
+        "scene_retrieval_auc": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of glimpses from other scenes ranked below the true next glimpse. Reported, not scored: saturated near 0.99 and not ordered by method quality (an under-trained model and an input blend beat the reference)."},
+        "late_step_scene_auc": {"higher_is_better": true, "coefficient": 0.0, "description": "scene_retrieval_auc restricted to steps 3-5 (reported only)."},
+        "late_step_within_auc": {"higher_is_better": true, "coefficient": 0.0, "description": "within_scene_auc restricted to steps 3-5 (reported only)."},
+        "next_glimpse_mrr": {"higher_is_better": true, "coefficient": 0.0, "description": "Mean reciprocal rank of the true next glimpse among all test glimpses (reported only)."},
+        "next_glimpse_recall_at_10": {"higher_is_better": true, "coefficient": 0.0, "description": "Fraction of predictions whose true next glimpse is among the 10 most similar test glimpses (reported only)."},
+        "spatial_gain_over_input": {"higher_is_better": true, "coefficient": 0.0, "description": "spatial_delta minus the same statistic of the 'Input' condition (prediction = current glimpse), as in the paper (reported only)."},
+        "spatial_delta": {"higher_is_better": true, "coefficient": 0.0, "description": "Cosine to the true next glimpse minus mean cosine to the other glimpses of the same scene, all steps (reported only)."},
+        "cooccurrence_delta": {"higher_is_better": true, "coefficient": 0.0, "description": "For the prediction after the first (central) glimpse: mean cosine to other glimpses of the same scene minus mean cosine to glimpses of other scenes, the paper's co-occurrence statistic (reported only; the Input condition scores about as high, in the paper as here)."},
+        "cooccurrence_gain_over_input": {"higher_is_better": true, "coefficient": 0.0, "description": "cooccurrence_delta minus the Input condition's value (reported only)."},
+        "other_scene_cosine": {"higher_is_better": false, "coefficient": 0.0, "description": "Mean cosine of the first prediction to glimpses of other scenes; the paper reports ~0 for GPNs and 0.37 for Input (reported only)."},
+        "next_glimpse_cosine": {"higher_is_better": true, "coefficient": 0.0, "description": "Mean cosine between prediction and true next glimpse (reported only; copying the input scores high on it)."},
+        "next_glimpse_gain_over_input": {"higher_is_better": true, "coefficient": 0.0, "description": "next_glimpse_cosine minus the Input condition's value (reported only)."},
+        "integration_slope": {"higher_is_better": true, "coefficient": 0.0, "description": "Linear slope of next_glimpse_cosine over prediction steps (reported only; can be inflated by degrading early steps)."},
+        "param_count_M": {"higher_is_better": false, "coefficient": 0.0, "description": "Elements of all parameters and buffers of the exported model, in millions, measured by the evaluator. Constraint: above 40M (1.5x the paper's GPN-RS, 27.3M) the run fails and gets the worst value of every metric."},
+        "model_size_MB": {"higher_is_better": false, "coefficient": 0.0, "description": "Size of the exported TorchScript archive, measured by the evaluator. Constraint: above 160 MB the run fails."}
       },
+      "_paper_values_note": "heldout_contrastive_margin and late_step_margin are read from the paper's Fig. S2B (prediction loss vs glimpse number, RN50-ILSVRC backbone, the backbone used here; margin = -loss; mean over glimpses 0-5 and 3-5; read from the plot, about +-0.01). cooccurrence_delta (> 0.41 for every GPN), spatial_gain_over_input (0.11 averaged over GPN-RS/S, 4.6e-4 over GPN-R/B) and other_scene_cosine (< 0.002 for GPNs, 0.37 for Input) are the paper's text values for the SimCLR backbone. The paper uses DeepGaze3 scanpaths, ~115k training scenes and the NSD special-515 test scenes; this gym uses a saliency scanpath substitute, 16,384 training scenes and 384 COCO test2017 scenes.",
+      "_paper_unmeasured": {
+        "note": "Paper results the gym does not measure: VVC RSA alignment (average R^2, Table S5, RN50-ILSVRC backbone) and the integration contrast (Wilcoxon over loss-difference correlations with glimpse number).",
+        "vvc_alignment_r2_ilsvrc": {"gpn_b": 0.16, "gpn_s": 0.13, "gpn_r": 0.18, "gpn_rs": 0.16},
+        "integration_mean_delta": {"gpn_rs_vs_gpn_s": 0.79, "gpn_r_vs_gpn_b": 0.39}
+      },
+      "_earlier_param_estimates": {"note": "Not reported by the paper; estimates from an earlier iteration, kept for history only. This gym's implementation of the paper's architecture has 27.3M parameters for every variant.", "gpn_b": 10.3, "gpn_s": 10.3, "gpn_r": 20.9, "gpn_rs": 20.9},
       "results": {
         "gpn_b": {
           "type": "baseline",
+          "heldout_contrastive_margin": 0.235,
+          "late_step_margin": 0.235,
           "cooccurrence_delta": 0.41,
-          "spatial_delta": 0.00046,
-          "param_count_M": 10.3
+          "spatial_gain_over_input": 0.00046,
+          "other_scene_cosine": 0.002
         },
         "gpn_s": {
           "type": "proposed",
+          "heldout_contrastive_margin": 0.278,
+          "late_step_margin": 0.276,
           "cooccurrence_delta": 0.41,
-          "spatial_delta": 0.11,
-          "param_count_M": 10.3
+          "spatial_gain_over_input": 0.11,
+          "other_scene_cosine": 0.002
         },
         "gpn_r": {
           "type": "proposed",
+          "heldout_contrastive_margin": 0.245,
+          "late_step_margin": 0.248,
           "cooccurrence_delta": 0.41,
-          "spatial_delta": 0.00046,
-          "param_count_M": 20.9
+          "spatial_gain_over_input": 0.00046,
+          "other_scene_cosine": 0.002
         },
         "gpn_rs": {
           "type": "proposed",
+          "heldout_contrastive_margin": 0.315,
+          "late_step_margin": 0.326,
           "cooccurrence_delta": 0.41,
-          "spatial_delta": 0.11,
-          "param_count_M": 20.9
+          "spatial_gain_over_input": 0.11,
+          "other_scene_cosine": 0.002
+        },
+        "input": {
+          "type": "baseline",
+          "heldout_contrastive_margin": 0.152,
+          "late_step_margin": 0.151,
+          "other_scene_cosine": 0.37
         }
       }
     }

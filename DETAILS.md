@@ -1,71 +1,235 @@
 # Overview
 
-This paper argues that predicting upcoming visual features during eye movements is a self-supervised route to scene representations aligned with human visual cortex. The implemented reproduction trains Glimpse Prediction Networks on COCO glimpse sequences and evaluates whether next-glimpse predictions learn co-occurrence, saccade-conditioned spatial specificity, and recurrent integration.
+The paper argues that predicting the visual features of the next fixation during
+eye movements is a self-supervised route to scene representations aligned with
+human visual cortex.
 
-The environment includes a scaled, portable COCO benchmark, the GPN method, a nonrecurrent/no-saccade baseline, and method-agnostic scoring scripts.
+This environment reproduces the paper's behavioural results:
+- Glimpse Prediction Networks (GPNs) with the paper's architecture and training
+  procedure, trained on COCO glimpse sequences;
+- the paper's 2×2 recurrence × saccade ablation;
+- a hidden test on held-out COCO test2017 scenes, where the evaluator runs each
+  exported model causally.
 
 ## Paper
 
 - **Paper ID:** 2511.12715
 - **Title:** Predicting upcoming visual features during eye movements yields scene representations aligned with human visual cortex
 - **Domain:** Computational neuroscience / self-supervised computer vision
-- **TL;DR:** Active next-glimpse feature prediction can learn scene structure from fixation sequences and produce representations that match behavioral structure-learning claims.
+- **TL;DR:** Recurrent networks trained to predict the next glimpse's embedding
+  along human-like scanpaths learn the co-occurrence and spatial arrangement of
+  scene parts and integrate across glimpses.
 
-## Key Results
+## Key Results (hidden test, 384 held-out scenes)
 
-- The reproduced GPN-RS variant improves over the no-recurrence/no-saccade control on next-glimpse cosine, spatial specificity, and temporal integration in the scaled COCO benchmark.
-- The full 2 by 2 ablation grid is implemented: `gpn_b`, `gpn_s`, `gpn_r`, and `gpn_rs`.
-- The current milestone is `core_claim_plus`; higher milestones would require adding NSD fMRI RSA or additional backbone comparisons.
+Held-out contrastive margin (the negative of the paper's prediction loss):
+
+| variant | here | paper, Fig. S2B, same backbone |
+|---|---|---|
+| GPN-RS | 0.315 | ≈0.315 |
+| GPN-S | 0.264 | ≈0.28 |
+| GPN-R | 0.250 | ≈0.245 |
+| GPN-B | 0.206 | ≈0.235 |
+| Input (copy the glimpse) | 0.161 | ≈0.152 |
+
+- **Saccades give spatial specificity.** Within-scene AUC is 0.72 for RS vs 0.51
+  for R, and 0.66 for S vs 0.47 for B.
+- **Recurrence integrates across glimpses.** RS's margin rises from step 0 to
+  step 5; S's does not.
+- All four GPNs orthogonalise other scenes (other-scene cosine ≈ 0, vs 0.19 for
+  Input).
+- Every effect is ≥ 20× the seed spread (±0.001).
+- Milestone: `core_claim_plus`. The NSD fMRI RSA analysis is not reproduced.
 
 ---
 
 # Problem Definition
 
-The task is to learn scene-part structure from active visual experience. Inputs are sequences of local image glimpses sampled from natural scenes, starting at the image center and followed by eye-movement-like fixation locations. Each glimpse is represented by a pretrained vision backbone embedding. A method must predict the embedding of the next glimpse from the current glimpse sequence and, when allowed, the relative displacement vector to the next fixation.
+The task is to learn scene structure from active visual experience.
 
-Success is measured by whether predictions capture scene structure rather than merely copying inputs: predicted embeddings should be closer to other glimpses from the same scene than to glimpses from different scenes, closer to the actual next glimpse than to other same-scene glimpses when spatial transition information is available, and improve over successive glimpses when a method can use prior context.
+**Inputs.**
+- A natural scene, 256 × 256 px, is explored by a scanpath of 7 fixations.
+  Every scanpath starts at the image centre; later fixations follow a
+  centre-biased, saliency-driven eye-movement model.
+- Each fixation reveals a 91 px glimpse, represented by a frozen pretrained
+  vision backbone embedding (ImageNet ResNet-50 avgpool, 2048-D).
+- After each glimpse, the method also receives the saccade vector to the next
+  fixation (displacement, in units of image width).
+
+**Task.** After glimpse t, predict the embedding of glimpse t+1. The prediction
+may use only glimpses 0..t and the saccades so far, including the upcoming one.
+
+**What a good prediction does.** It should reflect the scene's structure rather
+than the current glimpse. It should:
+- be specific to the scene, ignoring what all glimpses have in common;
+- point to the content at the location the eyes are about to land on, rather
+  than elsewhere in the same scene;
+- improve as more of the scene has been seen.
 
 ## Research Question
 
-Can a model learn useful scene representations from sequential local views alone, using the temporal and spatial regularities that arise during active visual exploration?
+Can a model learn the co-occurrence, spatial arrangement and integration of
+scene parts from sequential local views alone, using the temporal and
+sensorimotor regularities of active vision, without labels?
 
 ## Why It Matters
 
-Natural scene understanding depends on relationships among parts, not just isolated object appearance. A reusable benchmark for active-vision prediction tests whether a method captures co-occurrence, spatial arrangement, and temporal integration without relying on labels for the evaluation target.
+Scene understanding depends on relations among parts, not only on isolated
+object appearance. In the paper, representations learned this way align with
+human visual cortex responses to natural scenes better than label- or
+caption-trained controls. This benchmark measures the behavioural side of that
+claim: does the predictor know what goes with what, and where?
 
 ## Success Criteria
 
-A successful method produces next-glimpse embeddings that score well on same-scene co-occurrence, displacement-specific next-location prediction, and improvement over a fixation sequence, while reporting model size so gains can be compared under a resource constraint.
+On held-out scenes, success means three things:
+- a high contrastive prediction margin: the prediction is closer to the true
+  next glimpse than to other glimpses of the scanpath and of other scenes;
+- a high margin late in the scanpath;
+- correct spatial retrieval of the next glimpse among the scene's other glimpses.
+
+All of this within a fixed model-size budget and on fixed training data.
 
 ---
 
 # Method
 
-The paper proposes Glimpse Prediction Networks (GPNs). A GPN receives the current glimpse embedding, an optional two-dimensional relative saccade vector, and an optional recurrent hidden state. The glimpse embedding and saccade vector are projected to equal-width feature spaces, concatenated, and passed through a three-layer LSTM. The LSTM output is normalized and projected to the embedding dimension to predict the next glimpse.
+The paper proposes Glimpse Prediction Networks (GPNs), implemented in
+`method/gpn_model.py` and trained by `method/train_gpn.py`.
 
-Training uses a contrastive next-glimpse objective. The prediction at each time step is the positive pair for the actual next glimpse embedding. Other glimpse embeddings from the same batch serve as negatives, excluding near-identical refixations. The paper studies a 2 by 2 design: recurrence on/off and saccade input on/off. The main proposed variant is recurrent and saccade-conditioned (`gpn_rs`), while `gpn_b` is the no-recurrence/no-saccade control.
+## Architecture
 
-The full paper evaluates both behavioral structure learning and representational alignment to Natural Scenes Dataset fMRI responses. This reproduction focuses first on the behavioral core claim because the public code's raw DeepGaze/NSD-ready HDF5 data is not directly bundled with the paper repository.
+The paper's architecture, 27.3M parameters:
+1. Glimpse embedding → dropout → Linear(2048→512) → LayerNorm → ReLU.
+2. Saccade vector → Linear(2→512) → LayerNorm → ReLU.
+3. Concatenate the two → 3-layer LSTM (hidden 1024) → LayerNorm.
+4. Linear(1024→341) → LayerNorm → ReLU → Linear(341→2048) → LayerNorm
+   = predicted next-glimpse embedding.
+
+## The 2×2 design
+
+| variant | recurrence | saccade input |
+|---|---|---|
+| `gpn_rs` (proposed) | yes | yes |
+| `gpn_r` | yes | zeroed |
+| `gpn_s` | no | yes |
+| `gpn_b` (baseline) | no | zeroed |
+
+"No recurrence" runs the same LSTM on every glimpse from a zero state.
+
+## Objective
+
+The contrastive next-glimpse loss:
+- maximise the cosine to the true next-glimpse embedding;
+- minimise the mean cosine to the other glimpses of the same sequence and the
+  mean cosine to glimpses of the other sequences in the batch;
+- weight the two negative terms equally;
+- drop negatives with cosine > 0.999 to the positive (refixations).
+
+## Training (paper settings)
+
+- Adam at 1e-4, batch 256 sequences.
+- Reduce the learning rate ×0.1 on a plateau of the training loss, until 1e-8.
+- Stop early if the validation loss rises more than 1% above its minimum.
+- Keep the best-validation checkpoint; epoch cap 80.
+- Dropout per variant (Table S5, RN50-ILSVRC): B (0.1, 0.1), S (0.1, 0.1),
+  R (0.25, 0.25), RS (0.1, 0.1).
+
+The trained model is exported with TorchScript to
+`checkpoints/submissions/<variant>.pt`.
+
+## Data
+
+- 16,384 COCO train2017 scenes × 10 scanpaths × 7 fixations.
+- 91 px glimpses embedded with the ImageNet ResNet-50 (avgpool). The paper's
+  RN50-ILSVRC variant; its main backbone is SimCLR.
+- Scanpaths come from a centre-biased local-saliency model with inhibition of
+  return, a portable stand-in for DeepGaze3.
+
+The paper's headline NSD fMRI RSA analysis is not reproduced. This gym measures
+the paper's behavioural claims: co-occurrence, saccade-conditioned spatial
+arrangement, and integration across glimpses.
 
 ---
 
 # Evaluation Protocol
 
-The reusable evaluator reads `*_predictions.npz` files containing predicted next-glimpse embeddings, target sequence embeddings, image indices, and parameter counts. It does not import from `method/`.
+## Interface
 
-Metrics:
+Export a method as a TorchScript module (`torch.jit.save`) to
+`checkpoints/submissions/<name>.pt`.
 
-- `cooccurrence_delta`: mean cosine similarity to same-scene target glimpses minus other-scene target glimpses.
-- `spatial_delta`: cosine similarity to the actual next glimpse minus other same-scene future glimpses.
-- `next_glimpse_cosine`: mean cosine similarity between each prediction and its true next-glimpse target.
-- `integration_slope`: linear slope of next-glimpse cosine over fixation steps, used as an integration proxy.
-- `param_count_M`: trainable parameter count in millions, a constraint metric so improvements cannot come only from unbounded scale.
+`forward(glimpses, saccades)` takes:
+- `glimpses`: float32 `[B, T, 2048]`, the embeddings of glimpses 0..T-1 of B
+  scanpaths;
+- `saccades`: float32 `[B, T, 2]`, where saccade t is the displacement from
+  fixation t to fixation t+1, in image-width units.
 
-The core benchmark uses a scaled COCO setting with the same sequence structure as the paper: 256 px center-cropped scenes, 91 px glimpses, 7 fixations, and ResNet-50 avgpool glimpse embeddings.
+It returns the predicted embedding of the glimpse after the last one,
+`[B, T, 2048]` (only position T-1 is used) or `[B, 2048]`.
 
-## Baselines and Targets
+The evaluator calls the module itself for T = 1..6, so a prediction can only
+depend on what has been seen.
+- Each call holds scanpaths from distinct scenes only.
+- The module is reloaded from its file for every group of calls, so no state
+  carries over between scanpaths of the same scene.
+- It runs in eval mode, under `torch.no_grad()`, on GPU if available.
 
-The reference file records reported behavioral effect sizes where available, plus the reproduced scaled benchmark target structure. Future methods should run `scripts/evaluate.sh <artifact_dir>` and compare against the current entries in `scoring/scores.json`.
+`scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` take no arguments.
+They score every `.pt` file in `checkpoints/submissions/`:
+- `evaluate_train.sh` scores the dev split (`data/downloads/gpn_v4/dev_features.npz`,
+  384 COCO train2017 scenes × 4 scanpaths) and writes `scoring/scores_train.json`;
+- `evaluate_test.sh` scores the hidden test (384 COCO test2017 scenes × 4
+  scanpaths, kept in `eval/test/`) and writes `scoring/scores_test.json`.
+
+`scripts/evaluate.sh` writes the dev scores to `scoring/scores.json`. Every
+number is computed by the evaluator from the module's outputs.
+
+## Failure
+
+The run gets the worst value of every metric if the module:
+- fails to load or raises;
+- returns a wrong shape or non-finite values;
+- has more than 40M parameter + buffer elements;
+- has an archive larger than 160 MB.
+
+The score file is deleted before each run, so a crash cannot leave old numbers.
+
+## Metrics
+
+Computed over all 6 prediction steps of every scanpath. The candidates are the
+true next glimpses (targets) of all test scanpaths. Near-duplicates of the
+target (cosine > 0.999, refixations) are excluded from the negatives.
+
+| metric | definition | scored |
+|---|---|---|
+| `heldout_contrastive_margin` | cos(pred, target) − ½ (mean cos to the other targets of the same scanpath + mean cos to targets of all other scanpaths) | **1.0 (primary)** |
+| `late_step_margin` | the same, steps 3-5 only | **0.5** |
+| `within_scene_auc` | fraction of the scene's other glimpses ranked below the target (ties ½) | **0.5** |
+| `scene_retrieval_auc` | fraction of other-scene glimpses ranked below the target | 0 |
+| `late_step_scene_auc`, `late_step_within_auc` | the AUCs on steps 3-5 | 0 |
+| `next_glimpse_mrr`, `next_glimpse_recall_at_10` | rank of the target among all candidates | 0 |
+| `spatial_delta` | cos to target − mean cos to the scene's other glimpses | 0 |
+| `cooccurrence_delta`, `other_scene_cosine` | step 0: mean cos to the scene's other glimpses − mean cos to other scenes' glimpses; mean cos to other scenes' glimpses | 0 |
+| `*_gain_over_input` | the statistic minus its value for the "Input" condition (prediction = current glimpse) | 0 |
+| `next_glimpse_cosine`, `integration_slope` | mean cos to target; its slope over steps | 0 |
+| `param_count_M`, `model_size_MB` | measured model size (constraint) | 0 |
+
+The rank sums, over scored metrics, the coefficient times the improvement over
+the reference, divided by each metric's spread across ranked attempts. The
+"Input" condition's statistics are stored in `_metadata.input_condition`.
+Per-step and per-scene breakdowns are stored in `_diagnostics`.
+
+## Reference (hidden test)
+
+| | margin | late margin | within-scene AUC |
+|---|---|---|---|
+| reference model | 0.315 | 0.321 | 0.722 |
+| simplest learned baseline | 0.206 | 0.204 | 0.473 |
+| Input (copy current glimpse) | 0.161 | 0.157 | 0.453 |
+
+Seed-to-seed spread of the reference recipe is about ±0.001 margin and ±0.002
+AUC. The paired test noise (384 scenes) is about ±0.0012 margin.
 
 ---
 
