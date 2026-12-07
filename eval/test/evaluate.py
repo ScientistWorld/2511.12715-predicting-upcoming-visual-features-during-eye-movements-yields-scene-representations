@@ -16,13 +16,14 @@ glimpse that follows glimpse t. Only the output for the last position is used.
 
 The evaluator runs the model itself, causally: for each step t it passes only
 glimpses 0..t and saccades 0..t, so no method can see the glimpse it is asked to
-predict. Each call holds at most 8 sequences from 8 different scenes, and the
-module is re-loaded from its file for every such group, so no state or batch
-statistics carry information between sequences. Every scored number is computed
-here from the returned predictions and the hidden targets; nothing the method
-writes is trusted. A method that fails to load, raises, returns a wrong shape or
-non-finite values, or exceeds the size cap is scored with the worst value of
-every metric.
+predict. Each call holds sequences from distinct scenes only (at most
+SCENES_PER_CALL), and the module is re-loaded from its file for every such group,
+so no state carries information between sequences of the same scene. Every
+scored number is computed here from the returned predictions and the hidden
+targets; nothing the method writes is trusted. The model size (elements of all
+parameters and buffers, and the archive size) is measured here and capped. A
+method that fails to load, raises, returns a wrong shape or non-finite values,
+or exceeds a cap is scored with the worst value of every metric.
 """
 from __future__ import annotations
 
@@ -45,8 +46,9 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_HIDDEN = HERE / "hidden_test.npz"
 DEFAULT_SUBMISSIONS = Path("/home/user/checkpoints/submissions")
 DEFAULT_OUTPUT = Path("/home/user/scoring/scores_test.json")
-SIZE_CAP_MB = 256.0
-SCENES_PER_CALL = 8
+SIZE_CAP_MB = 160.0          # archive size cap (uncompressed bytes in the TorchScript zip)
+ELEMENT_CAP_M = 40.0         # cap on parameter + buffer elements (1.5x the paper's GPN-RS, 27.3M)
+SCENES_PER_CALL = 64
 EMBED_DIM = 2048
 REFIXATION_COS = 0.999
 LATE_STEP = 3
@@ -69,7 +71,7 @@ WORST = {
     "next_glimpse_cosine": -1.0,
     "next_glimpse_gain_over_input": -2.0,
     "integration_slope": -1.0,
-    "param_count_M": SIZE_CAP_MB / 4.0,
+    "param_count_M": ELEMENT_CAP_M,
     "model_size_MB": SIZE_CAP_MB,
 }
 
@@ -161,7 +163,10 @@ def run_method(path: Path, data: dict, device: torch.device) -> tuple[torch.Tens
             module = torch.jit.load(io.BytesIO(blob), map_location=device)
             module.eval()
             if param_count is None:
-                param_count = sum(p.numel() for p in module.parameters())
+                param_count = sum(p.numel() for p in module.parameters()) + sum(b.numel() for b in module.buffers())
+                if param_count / 1e6 > ELEMENT_CAP_M:
+                    raise ValueError(f"model has {param_count / 1e6:.2f}M parameter+buffer elements, "
+                                     f"above the {ELEMENT_CAP_M:.0f}M cap")
             gi = torch.as_tensor(g)
             xg = inputs[gi].to(device)
             sg = sacc[gi].to(device)
@@ -215,11 +220,10 @@ def _query_stats(Z: torch.Tensor, Gn: torch.Tensor, seq_of, step_of, scene_of, c
         same_neg = (S * sq_m).sum(1) / sq_m.sum(1).clamp(min=1)
         other_neg = (S * oq_m).sum(1) / oq_m.sum(1).clamp(min=1)
         st["margin"][r] = (tgt - 0.5 * (same_neg + other_neg)).double()
-        own = same_seq.clone()
-        own[ar, r] = False
-        st["spatial"][r] = (tgt - (S * own).sum(1) / own.sum(1).clamp(min=1)).double()
-        st["same_scene"][r] = ((S * same_scene).sum(1) / same_scene.sum(1).clamp(min=1)).double()
-        st["other_scene"][r] = ((S * ~same_scene).sum(1) / (~same_scene).sum(1).clamp(min=1)).double()
+        same_other = (S * ws_m).sum(1) / n_ws.clamp(min=1)  # other glimpses of the same scene
+        st["spatial"][r] = (tgt - same_other).double()
+        st["same_scene"][r] = same_other.double()
+        st["other_scene"][r] = ((S * os_m).sum(1) / n_os.clamp(min=1)).double()
     return st
 
 
@@ -249,6 +253,22 @@ def _summaries(st: dict, step_of: torch.Tensor, steps: int) -> tuple[dict, dict]
     return m, per_step
 
 
+def _per_scene(st: dict, step_of: torch.Tensor, scene_of: torch.Tensor) -> dict:
+    """Per-scene means of the main statistics (for paired comparisons across methods)."""
+    scenes, idx = torch.unique(scene_of, return_inverse=True)
+    late = step_of >= LATE_STEP
+    ok = st["within_ok"] > 0
+    out = {"scene_ids": [int(x) for x in scenes.tolist()]}
+    for name, key, mask in (("margin", "margin", None), ("late_step_margin", "margin", late),
+                            ("scene_auc", "scene_auc", None), ("within_auc", "within_auc", ok)):
+        sel = torch.ones_like(ok) if mask is None else mask
+        sums = torch.zeros(len(scenes), dtype=torch.float64, device=idx.device).index_add_(0, idx[sel], st[key][sel])
+        cnt = torch.zeros(len(scenes), dtype=torch.float64, device=idx.device).index_add_(
+            0, idx[sel], torch.ones_like(st[key][sel]))
+        out[name] = [round(float(v), 6) for v in (sums / cnt.clamp(min=1)).tolist()]
+    return out
+
+
 def input_condition(features: torch.Tensor, scene: torch.Tensor, device: torch.device) -> tuple[dict, dict]:
     """Statistics of the 'Input' condition (prediction = current glimpse)."""
     return compute_metrics(features[:, :-1, :], features, scene, device, _input=None)
@@ -266,6 +286,7 @@ def compute_metrics(pred, features, scene, device, _input) -> tuple[dict, dict]:
     scene_of = scene.to(device)[seq_of]
     st = _query_stats(Z, Gn, seq_of, step_of, scene_of)
     m, per_step = _summaries(st, step_of, steps)
+    per_step["per_scene"] = _per_scene(st, step_of, scene_of)
     if _input is not None:
         m["spatial_gain_over_input"] = m["spatial_delta"] - _input["spatial_delta"]
         m["cooccurrence_gain_over_input"] = m["cooccurrence_delta"] - _input["cooccurrence_delta"]
@@ -308,7 +329,7 @@ def main() -> None:
     failures: dict[str, str] = {}
     diagnostics: dict[str, dict] = {}
     meta: dict = {"slice": SLICE, "hidden_file": str(hidden), "submissions": str(args.input_dir),
-                  "size_cap_MB": SIZE_CAP_MB, "scenes_per_call": SCENES_PER_CALL, "device": str(device)}
+                  "size_cap_MB": SIZE_CAP_MB, "element_cap_M": ELEMENT_CAP_M, "scenes_per_call": SCENES_PER_CALL, "device": str(device)}
     try:
         data, digest = load_hidden(hidden, check_hash=not args.no_checksum)
     except Exception as exc:  # tampered or missing hidden test: every method fails

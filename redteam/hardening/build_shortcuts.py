@@ -101,11 +101,14 @@ class KNNLookup(nn.Module):
         self.k = k
 
     def forward(self, glimpses: torch.Tensor, saccades: torch.Tensor) -> torch.Tensor:
+        # Prediction = centred mean of the next-glimpse embeddings of the k most
+        # similar stored training transitions (the shared mean direction is left
+        # out, as the GPN's output LayerNorm does).
         q = F.normalize((glimpses - self.center) @ self.proj, dim=-1)
         sims = q @ self.keys.T
         top = torch.topk(sims, self.k, dim=-1)[1]
         coef = self.values[top].mean(dim=2)
-        return coef @ self.basis + self.mean
+        return coef @ self.basis
 
 
 def build_knn(d: dict, m: int, k: int, seed: int = 0) -> KNNLookup:
@@ -150,9 +153,9 @@ def main() -> None:
     p.add_argument("--ref2-ckpt", default=None)
     p.add_argument("--out", required=True)
     p.add_argument("--only", default="all")
-    p.add_argument("--knn-size", type=int, default=200_000)
+    p.add_argument("--knn-size", type=int, default=150_000)
     p.add_argument("--knn-k", type=int, default=32)
-    p.add_argument("--pad-mb", type=float, default=280.0)
+    p.add_argument("--pad-mb", type=float, default=200.0)
     a = p.parse_args()
     out = Path(a.out)
     want = None if a.only == "all" else set(a.only.split(","))

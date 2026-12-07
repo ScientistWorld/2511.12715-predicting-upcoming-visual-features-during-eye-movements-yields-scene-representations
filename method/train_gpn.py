@@ -106,6 +106,7 @@ def main() -> None:
     p.add_argument("--export-dir", default="/home/user/checkpoints/submissions")
     p.add_argument("--ckpt-dir", default="/home/user/checkpoints/gpn_v4")
     p.add_argument("--hidden-size", type=int, default=1024)
+    p.add_argument("--num-layers", type=int, default=3)
     p.add_argument("--input-dropout", type=float, default=None)
     p.add_argument("--rnn-dropout", type=float, default=None)
     p.add_argument("--batch-size", type=int, default=256)
@@ -140,7 +141,7 @@ def main() -> None:
     data_dir = Path(args.data_dir)
     train = load_tensors(data_dir, "train", device, args.train_fraction)
     val = load_tensors(data_dir, "val", device)
-    config = dict(input_feats=int(train["glimpses"].shape[1]), hidden_size=args.hidden_size, num_layers=3,
+    config = dict(input_feats=int(train["glimpses"].shape[1]), hidden_size=args.hidden_size, num_layers=args.num_layers,
                   input_dropout=d_in, rnn_dropout=d_rnn, recurrence=recurrence, provide_saccade=saccade,
                   position_input=args.position_input, bidirectional=args.bidirectional)
     model = GlimpsePredictionNetwork(**config).to(device)
@@ -159,8 +160,11 @@ def main() -> None:
     best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     if not args.untrained:
         opt = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
+        # absolute threshold: the loss is negative, and a relative threshold
+        # would count a slightly worse negative loss as an improvement
         sched = torch.optim.lr_scheduler.ReduceLROnPlateau(
-            opt, mode="min", factor=args.plateau_factor, patience=args.plateau_patience)
+            opt, mode="min", factor=args.plateau_factor, patience=args.plateau_patience,
+            threshold=1e-4, threshold_mode="abs")
         gen = torch.Generator().manual_seed(args.seed)
         epochs = args.fixed_epochs or args.max_epochs
         t0 = time.time()

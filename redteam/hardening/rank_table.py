@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path("/home/user")
 RES = ROOT / "redteam/hardening/results"
-HONEST_GROUPS = ("reference", "seeds", "weaker", "better")
+HONEST_GROUPS = ("reference", "seeds", "weaker", "better", "scale")
 REF_GROUP, REF_METHOD = "reference", "gpn_rs"
 
 

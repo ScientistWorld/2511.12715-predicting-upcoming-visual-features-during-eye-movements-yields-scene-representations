@@ -18,6 +18,7 @@ python3 -m method.train_gpn $COMMON --variant gpn_rs --name gpn_rs_nce --loss in
 python3 -m method.train_gpn $COMMON --variant gpn_rs --name gpn_rs_bi --bidirectional --max-epochs 1
 python3 -m method.train_gpn $COMMON --variant gpn_rs --name gpn_rs_ep1 --fixed-epochs 1 --train-fraction 0.5
 python3 -m method.train_gpn $COMMON --variant gpn_rs --name gpn_rs_init --untrained
+python3 -m method.train_gpn $COMMON --variant gpn_s --name gpn_s_l4 --num-layers 4 --max-epochs 1
 python3 -m redteam.hardening.build_shortcuts --data-dir "$S/data" --ref-ckpt "$S/ckpt/gpn_rs.ckpt" \
   --ref2-ckpt "$S/ckpt/gpn_rs_pos.ckpt" --out "$S/sub" --knn-size 200 --knn-k 8 --pad-mb 260
 python3 -m eval.train.evaluate --hidden "$S/data/dev_features.npz" --input-dir "$S/sub" --output "$S/train.json"
