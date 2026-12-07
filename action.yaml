@@ -1,5 +1,3 @@
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening check: smoke test, hidden test build, gpn_v4 data, paper-settings 2x2 GPN grid, train/test scoring, then seeds/weaker/better variants, shortcuts and a 2x-data variant scored by the hidden test (redteam/hardening/run_all.sh)."
+notes: "Hardened gym: hidden COCO test2017 test in eval/test run causally by the evaluator; paper's GPN architecture/schedule restored (GPN-RS held-out margin 0.315 vs paper ~0.315); scored = paper's prediction loss, late-step loss, within-scene AUC; all red-team shortcuts score below the reference or fail; more-training-data left to CONSTRAINTS/grader (see HARDENING.md)."
