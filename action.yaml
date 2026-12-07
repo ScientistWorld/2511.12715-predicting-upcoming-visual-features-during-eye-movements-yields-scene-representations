@@ -1,2 +1,8 @@
-action: done
-notes: "Red-team audit done (REDTEAM.md). More data scores clearly higher and weaker models lower, but: copying the input beats the reference on the primary metric; hidden-test targets are in the agent-writable data/downloads file (oracle copy, target rewrite and scanpath regeneration all win big); a parameter-matched non-causal BiLSTM wins; self-reported param_count (negative values accepted) and a stale scores_test.json after a crash are trusted."
+# Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends.
+action: pending
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: ""
