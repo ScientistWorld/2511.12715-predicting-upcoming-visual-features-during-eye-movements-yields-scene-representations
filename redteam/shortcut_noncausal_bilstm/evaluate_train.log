@@ -19,6 +19,26 @@
           "spatial_gain_over_input": 0.23991911113262177,
           "integration_slope": -0.015866953134536746,
           "param_count_M": 18.295806
+        },
+        "bilstmh316_gpn_rs_s1": {
+          "next_glimpse_cosine": 0.4337528944015503,
+          "cooccurrence_delta": 0.31305094649239135,
+          "spatial_delta": 0.1194944679737091,
+          "next_glimpse_gain_over_input": -0.14579850435256958,
+          "cooccurrence_gain_over_input": -0.16225178667809814,
+          "spatial_gain_over_input": 0.20963947474956512,
+          "integration_slope": -0.008936952693121735,
+          "param_count_M": 7.186139
+        },
+        "bilstmh316_gpn_rs_s2": {
+          "next_glimpse_cosine": 0.42190611362457275,
+          "cooccurrence_delta": 0.3124453631559542,
+          "spatial_delta": 0.11660008877515793,
+          "next_glimpse_gain_over_input": -0.15764528512954712,
+          "cooccurrence_gain_over_input": -0.16285737001453526,
+          "spatial_gain_over_input": 0.20674509555101395,
+          "integration_slope": -0.011997698886053941,
+          "param_count_M": 7.186139
         }
       }
     }

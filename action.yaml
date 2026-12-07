@@ -1,4 +1,4 @@
 action: submit
 gpus: 1
 test: false
-notes: "Red-team audit: honest GPN variants (3 seeds each), degenerate/oracle/forged-param/target-rewrite shortcuts, kNN brute force; each scored by the no-argument hidden test"
+notes: "Red-team follow-up: parameter-matched (hidden 316) non-causal BiLSTM GPN, 2 seeds, scored by the no-argument hidden test"
