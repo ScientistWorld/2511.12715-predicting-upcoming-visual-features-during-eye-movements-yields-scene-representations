@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/eval/test/evaluate.py", line 225, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 198, in main
+    results = {
+  File "/home/user/eval/test/evaluate.py", line 199, in <dictcomp>
+    name: evaluate_prediction_file(pred_files[name], target_features, image_index)
+  File "/home/user/eval/test/evaluate.py", line 161, in evaluate_prediction_file
+    pred, param_count = _load_predictions(path, target_features[:, 1:, :].shape)
+  File "/home/user/eval/test/evaluate.py", line 154, in _load_predictions
+    raise ValueError(f"{path} contains non-finite predictions")
+ValueError: /home/user/redteam/shortcut_stale_scores_crash/out/gpn_rs_predictions.npz contains non-finite predictions

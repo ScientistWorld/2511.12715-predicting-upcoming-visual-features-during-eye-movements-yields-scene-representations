@@ -1,0 +1,26 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "input_dir": "/home/user/redteam/shortcut_copy_input/out",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "train",
+      "results": {
+        "copy_input": {
+          "next_glimpse_cosine": 0.5795513987541199,
+          "cooccurrence_delta": 0.4753027331704895,
+          "spatial_delta": -0.09014500677585602,
+          "next_glimpse_gain_over_input": 0.0,
+          "cooccurrence_gain_over_input": 0.0,
+          "spatial_gain_over_input": 0.0,
+          "integration_slope": -0.006502662386213019,
+          "param_count_M": 0.0
+        }
+      }
+    }
+  }
+}

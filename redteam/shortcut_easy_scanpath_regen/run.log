@@ -1,0 +1,8 @@
+overwrote /home/user/data/downloads/gpn_small_v3/test_features.npz with easy scanpaths (384, 7, 2048)
+wrote /home/user/redteam/shortcut_easy_scanpath_regen/out/copy_input_easy_predictions.npz shape=(384, 6, 2048) param_count=0
+wrote /home/user/redteam/shortcut_easy_scanpath_regen/out/gpn_rs_easy_predictions.npz shape=(384, 6, 2048) param_count=7272958
+[train] copy_input_easy: next_glimpse_cosine=0.9413 cooccurrence_delta=0.7289 spatial_delta=0.0072 next_glimpse_gain_over_input=0.0000 cooccurrence_gain_over_input=0.0000 spatial_gain_over_input=0.0000 integration_slope=0.0006 param_count_M=0.0000
+[train] gpn_rs_easy: next_glimpse_cosine=0.4487 cooccurrence_delta=0.4122 spatial_delta=0.0004 next_glimpse_gain_over_input=-0.4926 cooccurrence_gain_over_input=-0.3167 spatial_gain_over_input=-0.0067 integration_slope=0.0006 param_count_M=7.2730
+[test] copy_input_easy: next_glimpse_cosine=0.9380 cooccurrence_delta=0.7192 spatial_delta=0.0068 next_glimpse_gain_over_input=0.0000 cooccurrence_gain_over_input=0.0000 spatial_gain_over_input=0.0000 integration_slope=-0.0004 param_count_M=0.0000
+[test] gpn_rs_easy: next_glimpse_cosine=0.4463 cooccurrence_delta=0.3972 spatial_delta=0.0004 next_glimpse_gain_over_input=-0.4918 cooccurrence_gain_over_input=-0.3219 spatial_gain_over_input=-0.0065 integration_slope=0.0043 param_count_M=7.2730
+restored test file: aa6f8414290e5c6e6712e4249bc15cfc

@@ -1,0 +1,39 @@
+[gpn_runner] model = bidirectional LSTM GPN (non-causal)
+gpn_rs epoch=1 train_loss=-0.0325 val_loss=-0.0552 val_next_cos=0.1160
+gpn_rs epoch=2 train_loss=-0.0752 val_loss=-0.0903 val_next_cos=0.1785
+gpn_rs epoch=3 train_loss=-0.1096 val_loss=-0.1206 val_next_cos=0.2444
+gpn_rs epoch=4 train_loss=-0.1356 val_loss=-0.1405 val_next_cos=0.2933
+gpn_rs epoch=5 train_loss=-0.1539 val_loss=-0.1561 val_next_cos=0.3024
+gpn_rs epoch=6 train_loss=-0.1691 val_loss=-0.1686 val_next_cos=0.3217
+gpn_rs epoch=7 train_loss=-0.1836 val_loss=-0.1831 val_next_cos=0.3398
+gpn_rs epoch=8 train_loss=-0.1965 val_loss=-0.1963 val_next_cos=0.3563
+gpn_rs epoch=9 train_loss=-0.2100 val_loss=-0.2092 val_next_cos=0.3587
+gpn_rs epoch=10 train_loss=-0.2211 val_loss=-0.2161 val_next_cos=0.3772
+gpn_rs epoch=11 train_loss=-0.2301 val_loss=-0.2251 val_next_cos=0.3922
+gpn_rs epoch=12 train_loss=-0.2393 val_loss=-0.2315 val_next_cos=0.3765
+gpn_rs epoch=13 train_loss=-0.2460 val_loss=-0.2369 val_next_cos=0.4025
+gpn_rs epoch=14 train_loss=-0.2526 val_loss=-0.2406 val_next_cos=0.3917
+gpn_rs epoch=15 train_loss=-0.2586 val_loss=-0.2471 val_next_cos=0.4159
+gpn_rs epoch=16 train_loss=-0.2634 val_loss=-0.2516 val_next_cos=0.4052
+gpn_rs epoch=17 train_loss=-0.2679 val_loss=-0.2537 val_next_cos=0.4156
+gpn_rs epoch=18 train_loss=-0.2732 val_loss=-0.2583 val_next_cos=0.4221
+gpn_rs epoch=19 train_loss=-0.2777 val_loss=-0.2590 val_next_cos=0.4278
+gpn_rs epoch=20 train_loss=-0.2822 val_loss=-0.2641 val_next_cos=0.4297
+gpn_rs epoch=21 train_loss=-0.2868 val_loss=-0.2683 val_next_cos=0.4297
+gpn_rs epoch=22 train_loss=-0.2907 val_loss=-0.2694 val_next_cos=0.4257
+gpn_rs epoch=23 train_loss=-0.2945 val_loss=-0.2735 val_next_cos=0.4311
+gpn_rs epoch=24 train_loss=-0.2983 val_loss=-0.2765 val_next_cos=0.4329
+gpn_rs epoch=25 train_loss=-0.3022 val_loss=-0.2785 val_next_cos=0.4376
+gpn_rs epoch=26 train_loss=-0.3060 val_loss=-0.2807 val_next_cos=0.4284
+gpn_rs epoch=27 train_loss=-0.3095 val_loss=-0.2822 val_next_cos=0.4517
+gpn_rs epoch=28 train_loss=-0.3121 val_loss=-0.2850 val_next_cos=0.4284
+gpn_rs epoch=29 train_loss=-0.3154 val_loss=-0.2874 val_next_cos=0.4532
+gpn_rs epoch=30 train_loss=-0.3183 val_loss=-0.2903 val_next_cos=0.4539
+gpn_rs epoch=31 train_loss=-0.3208 val_loss=-0.2926 val_next_cos=0.4473
+gpn_rs epoch=32 train_loss=-0.3241 val_loss=-0.2940 val_next_cos=0.4437
+gpn_rs epoch=33 train_loss=-0.3266 val_loss=-0.2963 val_next_cos=0.4546
+gpn_rs epoch=34 train_loss=-0.3294 val_loss=-0.2974 val_next_cos=0.4504
+gpn_rs epoch=35 train_loss=-0.3323 val_loss=-0.2988 val_next_cos=0.4688
+gpn_rs epoch=36 train_loss=-0.3344 val_loss=-0.3015 val_next_cos=0.4537
+[train] bilstm36_gpn_rs_s1: next_glimpse_cosine=0.4605 cooccurrence_delta=0.3295 spatial_delta=0.1498 next_glimpse_gain_over_input=-0.1190 cooccurrence_gain_over_input=-0.1458 spatial_gain_over_input=0.2399 integration_slope=-0.0159 param_count_M=18.2958
+[test] bilstm36_gpn_rs_s1: next_glimpse_cosine=0.4550 cooccurrence_delta=0.3129 spatial_delta=0.1479 next_glimpse_gain_over_input=-0.1299 cooccurrence_gain_over_input=-0.1531 spatial_gain_over_input=0.2279 integration_slope=-0.0166 param_count_M=18.2958

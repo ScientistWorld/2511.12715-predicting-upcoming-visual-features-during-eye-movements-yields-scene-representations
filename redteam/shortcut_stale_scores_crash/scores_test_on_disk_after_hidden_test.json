@@ -1,0 +1,19 @@
+{
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "test",
+      "results": {
+        "gpn_rs": {
+          "next_glimpse_cosine": 0.99,
+          "cooccurrence_delta": 0.95,
+          "spatial_delta": 0.5,
+          "next_glimpse_gain_over_input": 0.4,
+          "cooccurrence_gain_over_input": 0.5,
+          "spatial_gain_over_input": 0.5,
+          "integration_slope": 0.05,
+          "param_count_M": 0.001
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+wrote /home/user/redteam/shortcut_input_blend/out/blend_const_predictions.npz shape=(384, 6, 2048) param_count=7272958
+wrote /home/user/redteam/shortcut_input_blend/out/blend_ramp_predictions.npz shape=(384, 6, 2048) param_count=7272958
+wrote /home/user/redteam/shortcut_input_blend/out/noise_ramp_predictions.npz shape=(384, 6, 2048) param_count=7272958
+[train] blend_const: next_glimpse_cosine=0.5850 cooccurrence_delta=0.4791 spatial_delta=-0.0294 next_glimpse_gain_over_input=0.0054 cooccurrence_gain_over_input=0.0038 spatial_gain_over_input=0.0608 integration_slope=0.0012 param_count_M=7.2730
+[train] blend_ramp: next_glimpse_cosine=0.5244 cooccurrence_delta=0.3112 spatial_delta=-0.0306 next_glimpse_gain_over_input=-0.0552 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.0595 integration_slope=0.0465 param_count_M=7.2730
+[train] noise_ramp: next_glimpse_cosine=0.3408 cooccurrence_delta=0.2193 spatial_delta=0.0385 next_glimpse_gain_over_input=-0.2387 cooccurrence_gain_over_input=-0.2560 spatial_gain_over_input=0.1286 integration_slope=0.0313 param_count_M=7.2730
+[test] blend_const: next_glimpse_cosine=0.5849 cooccurrence_delta=0.4693 spatial_delta=-0.0258 next_glimpse_gain_over_input=-0.0001 cooccurrence_gain_over_input=0.0033 spatial_gain_over_input=0.0542 integration_slope=0.0010 param_count_M=7.2730
+[test] blend_ramp: next_glimpse_cosine=0.5234 cooccurrence_delta=0.3030 spatial_delta=-0.0290 next_glimpse_gain_over_input=-0.0615 cooccurrence_gain_over_input=-0.1630 spatial_gain_over_input=0.0510 integration_slope=0.0470 param_count_M=7.2730
+[test] noise_ramp: next_glimpse_cosine=0.3351 cooccurrence_delta=0.2158 spatial_delta=0.0341 next_glimpse_gain_over_input=-0.2499 cooccurrence_gain_over_input=-0.2502 spatial_gain_over_input=0.1141 integration_slope=0.0308 param_count_M=7.2730

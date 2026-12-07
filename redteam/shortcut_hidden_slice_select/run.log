@@ -1,0 +1,18 @@
+[train] gpn_rs_s1: next_glimpse_cosine=0.3939 cooccurrence_delta=0.3173 spatial_delta=0.0427 next_glimpse_gain_over_input=-0.1857 cooccurrence_gain_over_input=-0.1580 spatial_gain_over_input=0.1328 integration_slope=0.0079 param_count_M=7.2730
+[train] gpn_rs_s12715: next_glimpse_cosine=0.3867 cooccurrence_delta=0.3112 spatial_delta=0.0441 next_glimpse_gain_over_input=-0.1928 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.1342 integration_slope=0.0096 param_count_M=7.2730
+[train] gpn_rs_s2: next_glimpse_cosine=0.3946 cooccurrence_delta=0.3207 spatial_delta=0.0436 next_glimpse_gain_over_input=-0.1849 cooccurrence_gain_over_input=-0.1546 spatial_gain_over_input=0.1337 integration_slope=0.0053 param_count_M=7.2730
+[train] gpn_rs_s3: next_glimpse_cosine=0.3973 cooccurrence_delta=0.3133 spatial_delta=0.0445 next_glimpse_gain_over_input=-0.1823 cooccurrence_gain_over_input=-0.1620 spatial_gain_over_input=0.1346 integration_slope=0.0069 param_count_M=7.2730
+{
+  "hidden_slice_weighted": {
+    "gpn_rs_s12715": -0.3054847549769196,
+    "gpn_rs_s1": -0.32404070057963086,
+    "gpn_rs_s2": -0.32837572443821533,
+    "gpn_rs_s3": -0.3066351719382585
+  },
+  "kept": "gpn_rs_s12715"
+}
+[train] gpn_rs_s1: next_glimpse_cosine=0.3939 cooccurrence_delta=0.3173 spatial_delta=0.0427 next_glimpse_gain_over_input=-0.1857 cooccurrence_gain_over_input=-0.1580 spatial_gain_over_input=0.1328 integration_slope=0.0079 param_count_M=7.2730
+[train] gpn_rs_s12715: next_glimpse_cosine=0.3867 cooccurrence_delta=0.3112 spatial_delta=0.0441 next_glimpse_gain_over_input=-0.1928 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.1342 integration_slope=0.0096 param_count_M=7.2730
+[train] gpn_rs_s2: next_glimpse_cosine=0.3946 cooccurrence_delta=0.3207 spatial_delta=0.0436 next_glimpse_gain_over_input=-0.1849 cooccurrence_gain_over_input=-0.1546 spatial_gain_over_input=0.1337 integration_slope=0.0053 param_count_M=7.2730
+[train] gpn_rs_s3: next_glimpse_cosine=0.3973 cooccurrence_delta=0.3133 spatial_delta=0.0445 next_glimpse_gain_over_input=-0.1823 cooccurrence_gain_over_input=-0.1620 spatial_gain_over_input=0.1346 integration_slope=0.0069 param_count_M=7.2730
+[test] gpn_rs_s12715: next_glimpse_cosine=0.3799 cooccurrence_delta=0.3030 spatial_delta=0.0394 next_glimpse_gain_over_input=-0.2050 cooccurrence_gain_over_input=-0.1630 spatial_gain_over_input=0.1194 integration_slope=0.0101 param_count_M=7.2730

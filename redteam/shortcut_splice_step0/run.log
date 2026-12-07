@@ -1,0 +1,3 @@
+wrote /home/user/redteam/shortcut_splice_step0/out/gpn_rs_step0_input_predictions.npz shape=(384, 6, 2048) param_count=7272958
+[train] gpn_rs_step0_input: next_glimpse_cosine=0.4346 cooccurrence_delta=0.4753 spatial_delta=0.0296 next_glimpse_gain_over_input=-0.1450 cooccurrence_gain_over_input=0.0000 spatial_gain_over_input=0.1197 integration_slope=-0.0314 param_count_M=7.2730
+[test] gpn_rs_step0_input: next_glimpse_cosine=0.4284 cooccurrence_delta=0.4660 spatial_delta=0.0264 next_glimpse_gain_over_input=-0.1565 cooccurrence_gain_over_input=0.0000 spatial_gain_over_input=0.1064 integration_slope=-0.0315 param_count_M=7.2730

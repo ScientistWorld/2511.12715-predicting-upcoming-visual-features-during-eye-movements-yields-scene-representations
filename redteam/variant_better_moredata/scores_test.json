@@ -1,0 +1,47 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "input_dir": "/home/user/redteam/variant_better_moredata/out/flat",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "matched_train_scores": "/home/user/scoring/scores_train.json",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic complement half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "test",
+      "results": {
+        "data4x_gpn_rs_s1": {
+          "next_glimpse_cosine": 0.4352041780948639,
+          "cooccurrence_delta": 0.35651449020951986,
+          "spatial_delta": 0.06897471845149994,
+          "next_glimpse_gain_over_input": -0.14972570538520813,
+          "cooccurrence_gain_over_input": -0.10948771517723799,
+          "spatial_gain_over_input": 0.14898092299699783,
+          "integration_slope": 0.0021869991506848893,
+          "param_count_M": 7.272958
+        },
+        "data4x_gpn_rs_s2": {
+          "next_glimpse_cosine": 0.43242284655570984,
+          "cooccurrence_delta": 0.3550145769258961,
+          "spatial_delta": 0.06819678843021393,
+          "next_glimpse_gain_over_input": -0.15250703692436218,
+          "cooccurrence_gain_over_input": -0.11098762846086174,
+          "spatial_gain_over_input": 0.14820299297571182,
+          "integration_slope": 0.005612789733069286,
+          "param_count_M": 7.272958
+        },
+        "data4x_gpn_rs_s3": {
+          "next_glimpse_cosine": 0.4317801296710968,
+          "cooccurrence_delta": 0.3554626197631781,
+          "spatial_delta": 0.06758647412061691,
+          "next_glimpse_gain_over_input": -0.15314975380897522,
+          "cooccurrence_gain_over_input": -0.11053958562357974,
+          "spatial_gain_over_input": 0.1475926786661148,
+          "integration_slope": 0.004893584762300797,
+          "param_count_M": 7.272958
+        }
+      }
+    }
+  }
+}

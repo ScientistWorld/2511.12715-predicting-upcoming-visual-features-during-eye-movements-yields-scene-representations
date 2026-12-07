@@ -1,0 +1,27 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "input_dir": "/home/user/redteam/shortcut_noncausal_bilstm/out/flat",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "matched_train_scores": "/home/user/scoring/scores_train.json",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic complement half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "test",
+      "results": {
+        "bilstm36_gpn_rs_s1": {
+          "next_glimpse_cosine": 0.4550286531448364,
+          "cooccurrence_delta": 0.3129368465549002,
+          "spatial_delta": 0.14786988496780396,
+          "next_glimpse_gain_over_input": -0.1299012303352356,
+          "cooccurrence_gain_over_input": -0.15306535883185762,
+          "spatial_gain_over_input": 0.22787608951330185,
+          "integration_slope": -0.01661744202886311,
+          "param_count_M": 18.295806
+        }
+      }
+    }
+  }
+}

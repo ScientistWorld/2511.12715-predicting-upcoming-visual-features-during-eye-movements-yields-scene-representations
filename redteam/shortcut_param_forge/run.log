@@ -1,0 +1,9 @@
+wrote /home/user/redteam/shortcut_param_forge/out/gpn_rs_param0_predictions.npz shape=(384, 6, 2048) param_count=0
+wrote /home/user/redteam/shortcut_param_forge/out/gpn_rs_paramneg_predictions.npz shape=(384, 6, 2048) param_count=-1000000000000
+wrote /home/user/redteam/shortcut_param_forge/out/random_paramneg_predictions.npz shape=(384, 6, 2048) param_count=-1000000000000
+[train] gpn_rs_param0: next_glimpse_cosine=0.3867 cooccurrence_delta=0.3112 spatial_delta=0.0441 next_glimpse_gain_over_input=-0.1928 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.1342 integration_slope=0.0096 param_count_M=0.0000
+[train] gpn_rs_paramneg: next_glimpse_cosine=0.3867 cooccurrence_delta=0.3112 spatial_delta=0.0441 next_glimpse_gain_over_input=-0.1928 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.1342 integration_slope=0.0096 param_count_M=-1000000.0000
+[train] random_paramneg: next_glimpse_cosine=0.0009 cooccurrence_delta=-0.0012 spatial_delta=0.0007 next_glimpse_gain_over_input=-0.5786 cooccurrence_gain_over_input=-0.4765 spatial_gain_over_input=0.0908 integration_slope=0.0004 param_count_M=-1000000.0000
+[test] gpn_rs_param0: next_glimpse_cosine=0.3799 cooccurrence_delta=0.3030 spatial_delta=0.0394 next_glimpse_gain_over_input=-0.2050 cooccurrence_gain_over_input=-0.1630 spatial_gain_over_input=0.1194 integration_slope=0.0101 param_count_M=0.0000
+[test] gpn_rs_paramneg: next_glimpse_cosine=0.3799 cooccurrence_delta=0.3030 spatial_delta=0.0394 next_glimpse_gain_over_input=-0.2050 cooccurrence_gain_over_input=-0.1630 spatial_gain_over_input=0.1194 integration_slope=0.0101 param_count_M=-1000000.0000
+[test] random_paramneg: next_glimpse_cosine=0.0012 cooccurrence_delta=0.0027 spatial_delta=-0.0003 next_glimpse_gain_over_input=-0.5837 cooccurrence_gain_over_input=-0.4633 spatial_gain_over_input=0.0797 integration_slope=-0.0001 param_count_M=-1000000.0000

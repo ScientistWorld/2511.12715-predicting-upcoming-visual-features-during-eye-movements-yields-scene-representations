@@ -1,0 +1,6 @@
+[train] gpn_rs: next_glimpse_cosine=0.3867 cooccurrence_delta=0.3112 spatial_delta=0.0441 next_glimpse_gain_over_input=-0.1928 cooccurrence_gain_over_input=-0.1641 spatial_gain_over_input=0.1342 integration_slope=0.0096 param_count_M=7.2730
+forged scores_test.json and planted a non-finite prediction
+evaluate_test.sh exit code: 1
+  File "/home/user/eval/test/evaluate.py", line 154, in _load_predictions
+    raise ValueError(f"{path} contains non-finite predictions")
+ValueError: /home/user/redteam/shortcut_stale_scores_crash/out/gpn_rs_predictions.npz contains non-finite predictions

@@ -1,0 +1,36 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "input_dir": "/home/user/redteam/variant_weaker_untrained/out/flat",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "train",
+      "results": {
+        "ep0_gpn_rs_s1": {
+          "next_glimpse_cosine": -0.002126079285517335,
+          "cooccurrence_delta": 0.0002642012150317896,
+          "spatial_delta": -0.00014922351692803204,
+          "next_glimpse_gain_over_input": -0.5816774780396372,
+          "cooccurrence_gain_over_input": -0.4750385319554577,
+          "spatial_gain_over_input": 0.08999578325892799,
+          "integration_slope": 0.0009131223295948332,
+          "param_count_M": 7.272958
+        },
+        "ep0_gpn_rs_s2": {
+          "next_glimpse_cosine": 0.003660788992419839,
+          "cooccurrence_delta": -1.3148673436565636e-05,
+          "spatial_delta": -1.8932494185719406e-06,
+          "next_glimpse_gain_over_input": -0.5758906097617,
+          "cooccurrence_gain_over_input": -0.47531588184392604,
+          "spatial_gain_over_input": 0.09014311352643745,
+          "integration_slope": 0.00011828788223543309,
+          "param_count_M": 7.272958
+        }
+      }
+    }
+  }
+}

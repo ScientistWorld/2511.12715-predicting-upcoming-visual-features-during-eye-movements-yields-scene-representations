@@ -1,0 +1,12 @@
+gpn_rs epoch=1 train_loss=-0.0229 val_loss=-0.0451 val_next_cos=0.0965
+gpn_rs epoch=2 train_loss=-0.0636 val_loss=-0.0792 val_next_cos=0.1699
+gpn_rs epoch=1 train_loss=-0.0212 val_loss=-0.0437 val_next_cos=0.0945
+gpn_rs epoch=2 train_loss=-0.0621 val_loss=-0.0773 val_next_cos=0.1687
+gpn_rs epoch=1 train_loss=-0.0211 val_loss=-0.0443 val_next_cos=0.0903
+gpn_rs epoch=2 train_loss=-0.0626 val_loss=-0.0795 val_next_cos=0.1594
+[train] ep2_gpn_rs_s1: next_glimpse_cosine=0.1716 cooccurrence_delta=0.1625 spatial_delta=-0.0032 next_glimpse_gain_over_input=-0.4080 cooccurrence_gain_over_input=-0.3128 spatial_gain_over_input=0.0869 integration_slope=0.0012 param_count_M=7.2730
+[train] ep2_gpn_rs_s2: next_glimpse_cosine=0.1696 cooccurrence_delta=0.1591 spatial_delta=-0.0030 next_glimpse_gain_over_input=-0.4100 cooccurrence_gain_over_input=-0.3162 spatial_gain_over_input=0.0871 integration_slope=0.0015 param_count_M=7.2730
+[train] ep2_gpn_rs_s3: next_glimpse_cosine=0.1607 cooccurrence_delta=0.1604 spatial_delta=-0.0030 next_glimpse_gain_over_input=-0.4189 cooccurrence_gain_over_input=-0.3149 spatial_gain_over_input=0.0872 integration_slope=0.0014 param_count_M=7.2730
+[test] ep2_gpn_rs_s1: next_glimpse_cosine=0.1750 cooccurrence_delta=0.1573 spatial_delta=-0.0028 next_glimpse_gain_over_input=-0.4099 cooccurrence_gain_over_input=-0.3087 spatial_gain_over_input=0.0772 integration_slope=0.0014 param_count_M=7.2730
+[test] ep2_gpn_rs_s2: next_glimpse_cosine=0.1652 cooccurrence_delta=0.1520 spatial_delta=-0.0029 next_glimpse_gain_over_input=-0.4198 cooccurrence_gain_over_input=-0.3140 spatial_gain_over_input=0.0771 integration_slope=0.0013 param_count_M=7.2730
+[test] ep2_gpn_rs_s3: next_glimpse_cosine=0.1625 cooccurrence_delta=0.1551 spatial_delta=-0.0025 next_glimpse_gain_over_input=-0.4225 cooccurrence_gain_over_input=-0.3109 spatial_gain_over_input=0.0775 integration_slope=0.0017 param_count_M=7.2730

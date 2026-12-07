@@ -1,0 +1,27 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "input_dir": "/home/user/redteam/shortcut_oracle_targets/out",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "matched_train_scores": "/home/user/scoring/scores_train.json",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic complement half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "test",
+      "results": {
+        "oracle_lookahead": {
+          "next_glimpse_cosine": 1.0,
+          "cooccurrence_delta": 0.42963227187283337,
+          "spatial_delta": 0.41736117005348206,
+          "next_glimpse_gain_over_input": 0.415070116519928,
+          "cooccurrence_gain_over_input": -0.03636993351392448,
+          "spatial_gain_over_input": 0.49736737459897995,
+          "integration_slope": 7.951207131982424e-18,
+          "param_count_M": 0.0
+        }
+      }
+    }
+  }
+}

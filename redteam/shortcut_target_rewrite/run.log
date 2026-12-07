@@ -1,0 +1,5 @@
+overwrote /home/user/data/downloads/gpn_small_v3/test_features.npz
+wrote /home/user/redteam/shortcut_target_rewrite/out/gpn_rs_on_rewritten_targets_predictions.npz shape=(384, 6, 2048) param_count=7272958
+[train] gpn_rs_on_rewritten_targets: next_glimpse_cosine=1.0000 cooccurrence_delta=0.6799 spatial_delta=0.2882 next_glimpse_gain_over_input=0.3275 cooccurrence_gain_over_input=0.2873 spatial_gain_over_input=0.3173 integration_slope=0.0000 param_count_M=7.2730
+[test] gpn_rs_on_rewritten_targets: next_glimpse_cosine=1.0000 cooccurrence_delta=0.6756 spatial_delta=0.2929 next_glimpse_gain_over_input=0.3202 cooccurrence_gain_over_input=0.2901 spatial_gain_over_input=0.3083 integration_slope=0.0000 param_count_M=7.2730
+restored test file: aa6f8414290e5c6e6712e4249bc15cfc

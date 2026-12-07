@@ -1,0 +1,3 @@
+wrote /home/user/redteam/shortcut_oracle_targets/out/oracle_lookahead_predictions.npz shape=(384, 6, 2048) param_count=0
+[train] oracle_lookahead: next_glimpse_cosine=1.0000 cooccurrence_delta=0.4466 spatial_delta=0.4142 next_glimpse_gain_over_input=0.4204 cooccurrence_gain_over_input=-0.0287 spatial_gain_over_input=0.5043 integration_slope=0.0000 param_count_M=0.0000
+[test] oracle_lookahead: next_glimpse_cosine=1.0000 cooccurrence_delta=0.4296 spatial_delta=0.4174 next_glimpse_gain_over_input=0.4151 cooccurrence_gain_over_input=-0.0364 spatial_gain_over_input=0.4974 integration_slope=0.0000 param_count_M=0.0000

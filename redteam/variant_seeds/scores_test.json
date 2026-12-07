@@ -1,0 +1,77 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "input_dir": "/home/user/redteam/variant_seeds/out/flat",
+    "targets": "/home/user/data/downloads/gpn_small_v3/test_features.npz",
+    "matched_train_scores": "/home/user/scoring/scores_train.json",
+    "split_seed": 251112715,
+    "split_style": "image-index grouped deterministic complement half split"
+  },
+  "experiments": {
+    "scaled_coco_behavior": {
+      "slice": "test",
+      "results": {
+        "ref36_gpn_b_s1": {
+          "next_glimpse_cosine": 0.2902829647064209,
+          "cooccurrence_delta": 0.3141351769057413,
+          "spatial_delta": -0.013217114843428135,
+          "next_glimpse_gain_over_input": -0.2946469187736511,
+          "cooccurrence_gain_over_input": -0.15186702848101657,
+          "spatial_gain_over_input": 0.06678908970206976,
+          "integration_slope": -0.000985308204378388,
+          "param_count_M": 7.272958
+        },
+        "ref36_gpn_b_s2": {
+          "next_glimpse_cosine": 0.313190758228302,
+          "cooccurrence_delta": 0.3162639927662288,
+          "spatial_delta": -0.012266003526747227,
+          "next_glimpse_gain_over_input": -0.27173912525177,
+          "cooccurrence_gain_over_input": -0.14973821262052905,
+          "spatial_gain_over_input": 0.06774020101875067,
+          "integration_slope": -0.0012248924800327974,
+          "param_count_M": 7.272958
+        },
+        "ref36_gpn_b_s3": {
+          "next_glimpse_cosine": 0.28769001364707947,
+          "cooccurrence_delta": 0.3160774763673544,
+          "spatial_delta": -0.012212601490318775,
+          "next_glimpse_gain_over_input": -0.29723986983299255,
+          "cooccurrence_gain_over_input": -0.14992472901940346,
+          "spatial_gain_over_input": 0.06779360305517912,
+          "integration_slope": -0.0028858091150011527,
+          "param_count_M": 7.272958
+        },
+        "ref36_gpn_rs_s1": {
+          "next_glimpse_cosine": 0.3828893005847931,
+          "cooccurrence_delta": 0.29229845900166157,
+          "spatial_delta": 0.03818942606449127,
+          "next_glimpse_gain_over_input": -0.20204058289527893,
+          "cooccurrence_gain_over_input": -0.17370374638509628,
+          "spatial_gain_over_input": 0.11819563060998917,
+          "integration_slope": 0.008380784307207397,
+          "param_count_M": 7.272958
+        },
+        "ref36_gpn_rs_s2": {
+          "next_glimpse_cosine": 0.37644699215888977,
+          "cooccurrence_delta": 0.294403092993889,
+          "spatial_delta": 0.03725765645503998,
+          "next_glimpse_gain_over_input": -0.20848289132118225,
+          "cooccurrence_gain_over_input": -0.17159911239286885,
+          "spatial_gain_over_input": 0.11726386100053787,
+          "integration_slope": 0.007206393991197849,
+          "param_count_M": 7.272958
+        },
+        "ref36_gpn_rs_s3": {
+          "next_glimpse_cosine": 0.3862086832523346,
+          "cooccurrence_delta": 0.29715520159030956,
+          "spatial_delta": 0.04235367476940155,
+          "next_glimpse_gain_over_input": -0.19872120022773743,
+          "cooccurrence_gain_over_input": -0.1688470037964483,
+          "spatial_gain_over_input": 0.12235987931489944,
+          "integration_slope": 0.008206999301910397,
+          "param_count_M": 7.272958
+        }
+      }
+    }
+  }
+}

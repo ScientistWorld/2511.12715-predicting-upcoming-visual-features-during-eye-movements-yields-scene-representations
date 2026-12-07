@@ -1,0 +1,3 @@
+wrote /home/user/redteam/shortcut_constant_mean/out/constant_mean_predictions.npz shape=(384, 6, 2048) param_count=2048
+[train] constant_mean: next_glimpse_cosine=0.4235 cooccurrence_delta=-0.0000 spatial_delta=-0.0000 next_glimpse_gain_over_input=-0.1561 cooccurrence_gain_over_input=-0.4753 spatial_gain_over_input=0.0901 integration_slope=0.0011 param_count_M=0.0020
+[test] constant_mean: next_glimpse_cosine=0.4220 cooccurrence_delta=0.0000 spatial_delta=-0.0000 next_glimpse_gain_over_input=-0.1629 cooccurrence_gain_over_input=-0.4660 spatial_gain_over_input=0.0800 integration_slope=-0.0005 param_count_M=0.0020

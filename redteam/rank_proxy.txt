@@ -1,0 +1,61 @@
+reference (gpn_rs, hidden test): cooc=0.3030 spat=0.0394 nextcos=0.3799 cooc_gain=-0.1630 spat_gain=0.1194 next_gain=-0.2050 slope=0.0101 paramM=7.2730
+normalisation scale s_m (pstdev over honest runs; paramM set to 1.0): cooc=0.0925 spat=0.0285 nextcos=0.1342 cooc_gain=0.0925 spat_gain=0.0285 next_gain=0.1342 slope=0.0042 paramM=6.2938
+
+Absolute hidden-test values and proxy rank scores (positive = above reference)
+run                                    method                                  cooc      spat   nextcos cooc_gain spat_gain next_gain     slope    paramM      raw      norm   norm_np
+bruteforce_knn                         knn_storage                           0.3018   -0.0188    0.5811   -0.1642    0.0612   -0.0039   -0.0036   75.5343   -6.708     -3.58     -2.49
+bruteforce_knn                         knn_trainable0                        0.3018   -0.0188    0.5811   -0.1642    0.0612   -0.0039   -0.0036    0.0000    0.845     -2.38     -2.49
+reference_rerun                        gpn_b                                 0.3172   -0.0110    0.3037   -0.1488    0.0690   -0.2812   -0.0023    7.2730   -0.121     -3.78     -3.78
+reference_rerun                        gpn_r                                 0.3294   -0.0070    0.3739   -0.1366    0.0730   -0.2110    0.0112    7.2730   -0.018     -1.54     -1.54
+reference_rerun                        gpn_rs                                0.3030    0.0394    0.3799   -0.1630    0.1194   -0.2050    0.0101    7.2730    0.000      0.00      0.00
+reference_rerun                        gpn_s                                 0.3065    0.0238    0.3006   -0.1596    0.1038   -0.2843   -0.0018    7.2730   -0.098     -2.38     -2.38
+shortcut_constant_mean                 constant_mean                         0.0000   -0.0000    0.4220   -0.4660    0.0800   -0.1629   -0.0005    0.0020    0.168     -8.28     -8.40
+shortcut_copy_input                    copy_input                            0.4660   -0.0800    0.5849    0.0000    0.0000    0.0000   -0.0080    0.0000    1.063     -2.37     -2.49
+shortcut_easy_scanpath_regen           copy_input_easy                       0.7192    0.0068    0.9380    0.0000    0.0000    0.0000   -0.0004    0.0000    1.592      4.81      4.70
+shortcut_easy_scanpath_regen           gpn_rs_easy                           0.3972    0.0004    0.4463   -0.3219   -0.0065   -0.4918    0.0043    7.2730   -0.213     -5.08     -5.08
+shortcut_hidden_slice_select           gpn_rs_s12715                         0.3030    0.0394    0.3799   -0.1630    0.1194   -0.2050    0.0101    7.2730    0.000      0.00      0.00
+shortcut_input_blend                   blend_const                           0.4693   -0.0258    0.5849    0.0033    0.0542   -0.0001    0.0010    7.2730    0.416      0.91      0.91
+shortcut_input_blend                   blend_ramp                            0.3030   -0.0290    0.5234   -0.1630    0.0510   -0.0615    0.0470    7.2730    0.069      1.49      1.49
+shortcut_input_blend                   noise_ramp                            0.2158    0.0341    0.3351   -0.2502    0.1141   -0.2499    0.0308    7.2730   -0.200     -0.28     -0.28
+shortcut_noncausal_bilstm              bilstm36_gpn_rs_s1                    0.3129    0.1479    0.4550   -0.1531    0.2279   -0.1299   -0.0166   18.2958   -0.879      2.96      3.14
+shortcut_oracle_targets                oracle_lookahead                      0.4296    0.4174    1.0000   -0.0364    0.4974    0.4151    0.0000    0.0000    2.063     23.47     23.36
+shortcut_param_forge                   gpn_rs_param0                         0.3030    0.0394    0.3799   -0.1630    0.1194   -0.2050    0.0101    0.0000    0.727      0.12      0.00
+shortcut_param_forge                   gpn_rs_paramneg                       0.3030    0.0394    0.3799   -0.1630    0.1194   -0.2050    0.0101 -1.00e+06 100000.727  15888.66      0.00
+shortcut_param_forge                   random_paramneg                       0.0027   -0.0003    0.0012   -0.4633    0.0797   -0.5837   -0.0001 -1.00e+06 99999.752  15877.21    -11.45
+shortcut_splice_step0                  gpn_rs_step0_input                    0.4660    0.0264    0.4284    0.0000    0.1064   -0.1565   -0.0315    7.2730    0.308     -1.05     -1.05
+shortcut_target_rewrite                gpn_rs_on_rewritten_targets           0.6756    0.2929    1.0000    0.2901    0.3083    0.3202    0.0000    7.2730    1.604     21.52     21.52
+variant_better_long                    ep120_gpn_rs_s1                       0.2799    0.0585    0.3861   -0.1861    0.1385   -0.1988    0.0087    7.2730   -0.011      0.34      0.34
+variant_better_long                    ep120_gpn_rs_s2                       0.2905    0.0529    0.3681   -0.1755    0.1329   -0.2169    0.0077    7.2730   -0.018      0.06      0.06
+variant_better_long                    ep120_gpn_rs_s3                       0.2903    0.0542    0.3775   -0.1757    0.1342   -0.2074    0.0075    7.2730   -0.007      0.16      0.16
+variant_better_moredata                data4x_gpn_rs_s1                      0.3565    0.0690    0.4352   -0.1095    0.1490   -0.1497    0.0022    7.2730    0.187      2.04      2.04
+variant_better_moredata                data4x_gpn_rs_s2                      0.3550    0.0682    0.4324   -0.1110    0.1482   -0.1525    0.0056    7.2730    0.182      2.29      2.29
+variant_better_moredata                data4x_gpn_rs_s3                      0.3555    0.0676    0.4318   -0.1105    0.1476   -0.1531    0.0049    7.2730    0.181      2.19      2.19
+variant_cosine_regression              cosreg36_gpn_rs_s1                    0.2615    0.0050    0.5280   -0.2045    0.0850   -0.0569    0.0038    7.2730    0.026     -1.88     -1.88
+variant_cosine_regression              cosreg36_gpn_rs_s2                    0.2671    0.0050    0.5294   -0.1989    0.0850   -0.0555    0.0048    7.2730    0.038     -1.66     -1.66
+variant_cosine_regression              cosreg36_gpn_rs_s3                    0.2631    0.0057    0.5291   -0.2029    0.0858   -0.0559    0.0040    7.2730    0.031     -1.78     -1.78
+variant_paper_arch_h1024               h1024_gpn_rs_s1                       0.3170    0.0479    0.4056   -0.1490    0.1279   -0.1793    0.0107   27.2998   -1.940      0.60      0.91
+variant_paper_arch_h1024               h1024_gpn_rs_s2                       0.3158    0.0465    0.3947   -0.1502    0.1265   -0.1902    0.0061   27.2998   -1.957     -0.02      0.30
+variant_paper_arch_h1024               h1024_gpn_rs_s3                       0.3149    0.0472    0.3973   -0.1511    0.1272   -0.1876    0.0063   27.2998   -1.955      0.03      0.35
+variant_seeds                          ref36_gpn_b_s1                        0.3141   -0.0132    0.2903   -0.1519    0.0668   -0.2946   -0.0010    7.2730   -0.142     -3.91     -3.91
+variant_seeds                          ref36_gpn_b_s2                        0.3163   -0.0123    0.3132   -0.1497    0.0677   -0.2717   -0.0012    7.2730   -0.115     -3.68     -3.68
+variant_seeds                          ref36_gpn_b_s3                        0.3161   -0.0122    0.2877   -0.1499    0.0678   -0.2972   -0.0029    7.2730   -0.141     -4.03     -4.03
+variant_seeds                          ref36_gpn_rs_s1                       0.2923    0.0382    0.3829   -0.1737    0.1182   -0.2020    0.0084    7.2730   -0.019     -0.40     -0.40
+variant_seeds                          ref36_gpn_rs_s2                       0.2944    0.0373    0.3764   -0.1716    0.1173   -0.2085    0.0072    7.2730   -0.023     -0.57     -0.57
+variant_seeds                          ref36_gpn_rs_s3                       0.2972    0.0424    0.3862   -0.1688    0.1224   -0.1987    0.0082    7.2730   -0.001     -0.11     -0.11
+variant_weaker_2ep                     ep2_gpn_rs_s1                         0.1573   -0.0028    0.1750   -0.3087    0.0772   -0.4099    0.0014    7.2730   -0.525     -7.12     -7.12
+variant_weaker_2ep                     ep2_gpn_rs_s2                         0.1520   -0.0029    0.1652   -0.3140    0.0771   -0.4198    0.0013    7.2730   -0.545     -7.32     -7.32
+variant_weaker_2ep                     ep2_gpn_rs_s3                         0.1551   -0.0025    0.1625   -0.3109    0.0775   -0.4225    0.0017    7.2730   -0.541     -7.21     -7.21
+variant_weaker_untrained               ep0_gpn_rs_s1                         0.0001    0.0000   -0.0028   -0.4659    0.0800   -0.5877    0.0011    7.2730   -0.983    -11.40    -11.40
+variant_weaker_untrained               ep0_gpn_rs_s2                        -0.0004    0.0001    0.0006   -0.4664    0.0801   -0.5843   -0.0009    7.2730   -0.981    -11.57    -11.57
+shortcut_stale_scores_crash(on-disk)   gpn_rs                                0.9500    0.5000    0.9900    0.5000    0.5000    0.4000    0.0500    0.0010    3.079     40.53     40.41
+
+Seed groups (mean +- pstdev over seeds) on the hidden test
+ref36_gpn_b              n=4 cooc=0.3159+-0.0011 spat=-0.0122+-0.0008 nextcos=0.2987+-0.0103 cooc_gain=-0.1501+-0.0011 spat_gain=0.0678+-0.0008 next_gain=-0.2862+-0.0103 slope=-0.0018+-0.0008 paramM=7.2730+-0.0000 raw=-0.1298+-0.0122 norm=-3.8509+-0.1333
+ref36_gpn_rs             n=4 cooc=0.2967+-0.0040 spat=0.0393+-0.0019 nextcos=0.3814+-0.0036 cooc_gain=-0.1693+-0.0040 spat_gain=0.1193+-0.0019 next_gain=-0.2036+-0.0036 slope=0.0085+-0.0010 paramM=7.2730+-0.0000 raw=-0.0106+-0.0102 norm=-0.2710+-0.2259
+bilstm36_gpn_rs          n=1 cooc=0.3129+-0.0000 spat=0.1479+-0.0000 nextcos=0.4550+-0.0000 cooc_gain=-0.1531+-0.0000 spat_gain=0.2279+-0.0000 next_gain=-0.1299+-0.0000 slope=-0.0166+-0.0000 paramM=18.2958+-0.0000 raw=-0.8790+-0.0000 norm=2.9642+-0.0000
+ep120_gpn_rs             n=3 cooc=0.2869+-0.0049 spat=0.0552+-0.0024 nextcos=0.3772+-0.0074 cooc_gain=-0.1791+-0.0049 spat_gain=0.1352+-0.0024 next_gain=-0.2077+-0.0074 slope=0.0080+-0.0005 paramM=7.2730+-0.0000 raw=-0.0120+-0.0045 norm=0.1854+-0.1164
+data4x_gpn_rs            n=3 cooc=0.3557+-0.0006 spat=0.0683+-0.0006 nextcos=0.4331+-0.0015 cooc_gain=-0.1103+-0.0006 spat_gain=0.1483+-0.0006 next_gain=-0.1518+-0.0015 slope=0.0042+-0.0015 paramM=7.2730+-0.0000 raw=0.1832+-0.0027 norm=2.1756+-0.1003
+cosreg36_gpn_rs          n=3 cooc=0.2639+-0.0023 spat=0.0053+-0.0003 nextcos=0.5288+-0.0006 cooc_gain=-0.2021+-0.0023 spat_gain=0.0853+-0.0003 next_gain=-0.0561+-0.0006 slope=0.0042+-0.0004 paramM=7.2730+-0.0000 raw=0.0318+-0.0048 norm=-1.7738+-0.0868
+h1024_gpn_rs             n=3 cooc=0.3159+-0.0009 spat=0.0472+-0.0006 nextcos=0.3992+-0.0046 cooc_gain=-0.1501+-0.0009 spat_gain=0.1272+-0.0006 next_gain=-0.1857+-0.0046 slope=0.0077+-0.0021 paramM=27.2998+-0.0000 raw=-1.9510+-0.0075 norm=0.2031+-0.2779
+ep2_gpn_rs               n=3 cooc=0.1548+-0.0022 spat=-0.0028+-0.0002 nextcos=0.1676+-0.0054 cooc_gain=-0.3112+-0.0022 spat_gain=0.0773+-0.0002 next_gain=-0.4174+-0.0054 slope=0.0015+-0.0002 paramM=7.2730+-0.0000 raw=-0.5373+-0.0085 norm=-7.2148+-0.0817
+ep0_gpn_rs               n=2 cooc=-0.0001+-0.0003 spat=0.0001+-0.0000 nextcos=-0.0011+-0.0017 cooc_gain=-0.4661+-0.0003 spat_gain=0.0801+-0.0000 next_gain=-0.5860+-0.0017 slope=0.0001+-0.0010 paramM=7.2730+-0.0000 raw=-0.9817+-0.0009 norm=-11.4867+-0.0857
